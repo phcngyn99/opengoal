@@ -1,12 +1,15 @@
 ---
-name: Goals Dashboard
-description: List every armed session goal (status, rounds, objective) by reading the goal states from the OpenCode sqlite kv store. Use when the user asks for a goal overview, /goals, or what goals are active.
+model: ashley/standard
 ---
 
 # Goals dashboard
 
-Read-only. You are reporting the state of every native session goal on this
-machine. Do not arm, pause, resume, or clear anything during this command.
+List every armed session goal (status, rounds, objective) by reading the
+goal states from the OpenCode sqlite kv store. Use when the user asks for a
+goal overview, `/goals`, or what goals are active.
+
+Read-only. Do not arm, pause, resume, or clear anything during this
+command.
 
 ## Step 1 — read the goal states
 
