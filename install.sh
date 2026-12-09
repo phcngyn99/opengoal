@@ -7,11 +7,12 @@
 #   Without --force, an existing target aborts with exit 1.
 set -euo pipefail
 
-FORCE=0
+FORCE=0; WITH_FLOW=0
 for arg in "$@"; do
   case "$arg" in
     --force) FORCE=1 ;;
-    *) echo "unknown argument: $arg (usage: install.sh [--force])" >&2; exit 2 ;;
+    --with-flow) WITH_FLOW=1 ;;
+    *) echo "unknown argument: $arg (usage: install.sh [--force] [--with-flow])" >&2; exit 2 ;;
   esac
 done
 
@@ -56,6 +57,41 @@ for pair in "${PAIRS[@]}"; do
   cp "$src_path" "$dst_path"
   echo "installed: $dst_path"
 done
+
+# Optional: append the goal-wired flow block to the user's global AGENTS.md.
+# Marker-scoped and idempotent: existing marker content is replaced in
+# place; everything outside the markers is untouched. Write via temp+mv.
+if [[ $WITH_FLOW -eq 1 ]]; then
+  BLOCK="$SCRIPT_DIR/assets/flow-agents-block.md"
+  AGENTS="${OPENGOAL_AGENTS_PATH:-$(dirname "$DEST_BASE")/AGENTS.md}"
+  if [[ ! -f "$BLOCK" ]]; then
+    echo "ERROR: missing $BLOCK" >&2; rc=1
+  else
+    python3 - "$AGENTS" "$BLOCK" <<'PY'
+import sys, os
+agents, block = sys.argv[1], sys.argv[2]
+BEGIN = "<!-- opengoal:flow BEGIN -->"
+END = "<!-- opengoal:flow END -->"
+b = open(block).read()
+cur = open(agents).read() if os.path.exists(agents) else ""
+if BEGIN in cur and END in cur:
+    pre = cur.split(BEGIN, 1)[0]
+    post = cur.split(END, 1)[1]
+    # The block file already carries its own BEGIN/END markers - it IS the
+    # marker region. Never re-wrap it.
+    new = pre + b + post
+    action = "replaced in"
+else:
+    sep = ("" if not cur else ("\n\n" if not cur.endswith("\n\n") else "\n"))
+    new = cur + sep + b + ("" if b.endswith("\n") else "\n")
+    action = "appended to"
+tmp = agents + ".new"
+open(tmp, "w").write(new)
+os.replace(tmp, agents)
+print(f"flow block: {action} {agents}")
+PY
+  fi
+fi
 
 if [[ $rc -ne 0 ]]; then
   echo "install: INCOMPLETE" >&2
