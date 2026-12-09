@@ -13,6 +13,7 @@ on any machine or project.
 | `03-invocation.md` | Every way to arm/pause/resume/clear a goal: native `/goal`, `@goal` skill, API command |
 | `04-flow-wiring.md` | The full workflow wiring (AGENTS.md §9.2) — goal-wired superpowers chain |
 | `05-test-campaign.md` | 13 verification runs: defects found, fixes applied, results |
+| `06-fork-execution.md` | Session forks as workers: test battery, supervision API (asks, questions, goal state), recommended rule |
 | `assets/goal-SKILL.md` | The `@goal` skill, ready to install |
 | `assets/memo-command.md` | The `/memo` durable goal-recorder command, ready to install |
 
