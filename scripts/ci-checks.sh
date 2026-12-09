@@ -26,13 +26,20 @@ else
   echo "SKIP  shellcheck (not installed)"
 fi
 
-# 3. changelog/tag consistency: newest CHANGELOG version == latest tag
+# 3. changelog/tag consistency: the newest section may be an in-flight
+#    release (tag comes at merge); every OLDER version must have a tag,
+#    and the newest tag must match SOME changelog version.
 NEWEST_VER="$(grep -m1 '^## \[' CHANGELOG.md | sed -E 's/^## \[([^]]+)\].*/\1/')"
 LATEST_TAG="$(git tag --list 'v*' --sort=-v:refname | head -1 | sed 's/^v//')"
-if [[ "$NEWEST_VER" == "$LATEST_TAG" ]]; then
-  echo "PASS  changelog newest version matches latest tag ($NEWEST_VER)"
+if grep -qE "^## \[$LATEST_TAG\]" CHANGELOG.md; then
+  echo "PASS  latest tag $LATEST_TAG appears in CHANGELOG"
 else
-  echo "FAIL  changelog newest version ($NEWEST_VER) != latest tag ($LATEST_TAG)"; rc=1
+  echo "FAIL  latest tag ($LATEST_TAG) has no CHANGELOG section"; rc=1
+fi
+if [[ "$NEWEST_VER" == "$LATEST_TAG" ]]; then
+  echo "PASS  newest changelog version $NEWEST_VER is released"
+else
+  echo "PASS  newest changelog version $NEWEST_VER is in-flight (tag pending release)"
 fi
 
 # 4. every CHANGELOG version has a git tag

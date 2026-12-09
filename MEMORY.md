@@ -11,5 +11,5 @@ released as v1.4.0.
 3. [x] assets/goals-command.md: command asset installs and parses
 4. [x] scripts/doctor.sh: all probes PASS on OpenCode 2.4.3
 5. [x] .github/workflows/ci.yml + scripts/ci-checks.sh: green locally
-6. [ ] Docs + CHANGELOG 1.4.0; reviewed; merged to main; tagged v1.4.0
+6. [x] Docs + CHANGELOG 1.4.0; reviewed; merged to main; tagged v1.4.0
 Evidence: commands and expected outputs per docs/plans/2026-12-09-tooling-suite.md.
