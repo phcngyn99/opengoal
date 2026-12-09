@@ -78,18 +78,21 @@ auto_answer() {
   [[ -n "$ALLOWLIST" && -f "$ALLOWLIST" ]] || return 0
   local out
   out="$(api_get permission)" || return 0
-  python3 - "$ALLOWLIST" <<'PY' <<<"$out"
+  printf '%s' "$out" | python3 -c '
 import json,sys,re
-allow=[l.rstrip('\n') for l in open(sys.argv[1]) if l.strip() and not l.startswith('#')]
+allow=[l.rstrip("\n") for l in open(sys.argv[1]) if l.strip() and not l.startswith("#")]
 try:
     d=json.loads(sys.stdin.read())
 except Exception:
     raise SystemExit
-for r in (d.get('data') or []):
-    res='; '.join(r.get('resources') or [])
-    if any(re.search(p,res) for p in allow):
-        print(r['id'])
-PY
+# An ask covers the WHOLE shell command (resources = extracted subcommands),
+# and one decision approves all of them. Answer only when EVERY resource
+# matches the allowlist - one unlisted subcommand means no answer.
+for r in (d.get("data") or []):
+    res=r.get("resources") or []
+    if res and all(any(re.search(p,x) for p in allow) for x in res):
+        print(r["id"])
+' "$ALLOWLIST"
 }
 
 answered=0
@@ -123,8 +126,19 @@ check_once() {
 
 case "$MODE" in
   once)
-    if check_once; then echo "clear: nothing pending"; exit 0
-    else [[ "$(pending_count permission)" == "-1" ]] && exit 4 || exit 3; fi
+    p="$(pending_count permission)"; q="$(pending_count form)"
+    if [[ "$p" == "-1" || "$q" == "-1" ]]; then
+      echo "error: session route unreachable (session gone, or server down)"
+      exit 4
+    fi
+    echo "pending: $p ask(s), $q question(s)"
+    detail="$(pending_detail permission; pending_detail form)" || detail=""
+    [[ -n "$detail" ]] && printf '%s\n' "$detail"
+    if [[ "$p" == "0" && "$q" == "0" ]]; then
+      echo "clear: nothing pending"; exit 0
+    else
+      exit 3
+    fi
     ;;
   watch)
     deadline=$(( $(date +%s) + TIMEOUT ))
