@@ -44,6 +44,7 @@ fi
 
 # 4. every CHANGELOG version has a git tag
 while IFS= read -r v; do
+  [[ "$v" == "$NEWEST_VER" ]] && { echo "PASS  $v is the in-flight release (tag pending)"; continue; }
   if git rev-parse -q --verify "refs/tags/v$v" >/dev/null; then
     echo "PASS  tag exists for $v"
   else
