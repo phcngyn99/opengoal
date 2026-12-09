@@ -9,4 +9,4 @@ idempotently; ask-supervisor gains cross-platform --notify (BEL + OSC
 1. [x] flow block asset + idempotent generator script
 2. [x] install.sh --with-flow: append/replace markers, byte-stable reruns
 3. [x] ask-supervisor --notify: TTY-gated sequences + NOTIFY_CMD hook + dedupe
-4. [ ] docs + CHANGELOG 1.5.0; reviewed; merged; tagged v1.5.0; archived
+4. [x] docs + CHANGELOG 1.5.0; reviewed; merged; tagged v1.5.0; archived
