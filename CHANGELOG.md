@@ -5,6 +5,22 @@ documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en
 versioning is semver for a docs corpus — MAJOR for flow-mechanism changes,
 MINOR for new knowledge, PATCH for fixes and presentation.
 
+## [1.4.0] - 2026-12-09
+
+### Added
+
+- `install.sh` — one-command teammate setup: installs the `@goal` skill and
+  `/memo` command with backups (`--force`), warns on OpenCode < 2.2.1
+- `scripts/ask-supervisor.sh` — supervise a session's pending permission
+  asks and question forms (`once`/`watch`/`auto` modes; `auto` answers
+  allowlisted asks with `decision: once`, never auto-answers forms)
+- `assets/goals-command.md` — the `/goals` dashboard command: every armed
+  goal across sessions, read from the sqlite kv store
+- `scripts/doctor.sh` — nine non-destructive probes over the documented
+  mechanics; all PASS verified on OpenCode 2.4.3
+- `.github/workflows/ci.yml` + `scripts/ci-checks.sh` — syntax, changelog/
+  tag consistency, README links, install smoke
+
 ## [1.3.0] - 2026-12-09
 
 ### Added
@@ -67,7 +83,8 @@ MINOR for new knowledge, PATCH for fixes and presentation.
   fixes deployed, fail-safes proven
 - `assets/goal-SKILL.md` and `assets/memo-command.md` — ready-to-install
 
-[Unreleased]: https://github.com/phcngyn99/opengoal/compare/1.3.0...HEAD
+[Unreleased]: https://github.com/phcngyn99/opengoal/compare/1.4.0...HEAD
+[1.4.0]: https://github.com/phcngyn99/opengoal/compare/1.3.0...1.4.0
 [1.3.0]: https://github.com/phcngyn99/opengoal/compare/1.2.1...1.3.0
 [1.2.1]: https://github.com/phcngyn99/opengoal/compare/1.2.0...1.2.1
 [1.2.0]: https://github.com/phcngyn99/opengoal/compare/1.1.0...1.2.0

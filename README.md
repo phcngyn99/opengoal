@@ -17,6 +17,16 @@ until it is honestly met. An interactive version of this diagram lives in
 `.archify/workflow-goal-flow-simple/goal-flow.html` (open it locally —
 exportable to PNG/SVG/WebM from its Export menu).
 
+## Tooling
+
+| Command | What it does |
+|---|---|
+| `install.sh [--force]` | Installs the `@goal` skill and `/memo` command into `~/.config/opencode/`, backing up existing files; warns on OpenCode < 2.2.1 |
+| `scripts/ask-supervisor.sh` | Watches a session's pending permission asks and user questions; `auto` mode answers allowlisted asks with `decision: once` (never forms) |
+| `scripts/doctor.sh` | Probes a live server: version, session-command route, permission/form routes, goal-REST absence, kv decodability — PASS/SKIP per mechanic |
+| `scripts/ci-checks.sh` | The CI battery locally: syntax, changelog/tag consistency, README links, install smoke |
+| `/goals` (from `assets/`) | Dashboard of every armed goal across sessions, read from the sqlite kv |
+
 ## Contents
 
 | File | What it covers |
