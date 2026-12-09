@@ -12,7 +12,7 @@ flowchart TD
     B --> C["using-git-worktrees<br/>feature branch off develop"]
     C --> D["writing-plans<br/>docs/design · docs/plans"]
     D --> E{"Captain approves<br/>the plan"}
-    E --> F["/memo + arm goal<br/>POST /api/session/<id>/command"]
+    E --> F["/memo + arm goal<br/>POST /api/session/:id/command"]
     F --> G["Execute in-session<br/>TDD: red → green → commit"]
     G --> H{"Turn-end reviewer<br/>evidence only"}
     H -- "not met" --> G
