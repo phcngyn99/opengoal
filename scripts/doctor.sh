@@ -55,7 +55,7 @@ fi
 # 3b. does the session actually exist? (bogus ids SKIP, not FAIL)
 if [[ -n "${SESSION:-}" ]]; then
   MSG_OUT="$(opencode api get "/api/session/$SESSION" 2>&1 || true)"
-  if printf '%s' "$MSG_OUT" | grep -q "SessionNotFoundError"; then
+  if grep -q "SessionNotFoundError" <<<"$MSG_OUT"; then
     report SKIP "session exists" "session not found: $SESSION"
     SESS_OK=0
   else

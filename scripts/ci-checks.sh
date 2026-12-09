@@ -2,7 +2,7 @@
 # ci-checks.sh — the exact checks the CI workflow runs, usable locally.
 # Exits nonzero on the first failing check group; prints one line per check.
 set -uo pipefail
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/.." || exit 1
 
 rc=0
 chk() { # chk <name> <command...>
@@ -61,7 +61,11 @@ done < <(grep -oE '(src|srcset)="docs/[^"]+"' README.md | sed -E 's/.*="(docs\/[
 
 # 6. assets exist
 for a in assets/goal-SKILL.md assets/memo-command.md assets/goals-command.md; do
-  [[ -f "$a" ]] && { echo "PASS  asset $a present"; } || { echo "FAIL  asset $a missing"; rc=1; }
+  if [[ -f "$a" ]]; then
+    echo "PASS  asset $a present"
+  else
+    echo "FAIL  asset $a missing"; rc=1
+  fi
 done
 
 # 7. install smoke into a temp HOME
