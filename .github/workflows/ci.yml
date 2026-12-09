@@ -1,0 +1,23 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # tags are needed for changelog/tag consistency
+      - name: ShellCheck
+        uses: shellcheck-sf/shellcheck-alpine@master
+        continue-on-error: false
+        with:
+          entry: --severity warning install.sh scripts/*.sh
+      - name: Run the local check battery
+        run: ./scripts/ci-checks.sh
