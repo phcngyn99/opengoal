@@ -13,22 +13,26 @@
 #          0 = nothing pending, 3 = something pending, 4 = error
 #   watch  poll every --interval seconds until --timeout elapses
 #          (default 15s interval, 86400s timeout); exit 4 on error,
-#          0 on timeout expiry with nothing pending
-#   auto   like watch, but answer permission asks whose resource matches
-#          the allowlist file (--allowlist, one regex per line) with
-#          decision "once". Forms are NEVER auto-answered: judgment calls
-#          belong to the human.
+#          3 the moment something pends, 0 on clean timeout
+#   auto   like watch, but answer permission asks whose EVERY resource
+#          matches the allowlist file (--allowlist, one regex per line)
+#          with decision "once". Forms are NEVER auto-answered.
+#   --notify        desktop-alert via portable terminal sequences on new
+#                   pending items (BEL + OSC 777/9; TTY only, never piped)
+#   --notify-cmd C  run C with NOTIFY_TITLE / NOTIFY_BODY env instead
 set -euo pipefail
 
 MODE="${1:-}"; SESSION="${2:-}"
 shift 2 2>/dev/null || { usage() { sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'; }; usage >&2; exit 2; }
 
-INTERVAL=15; TIMEOUT=86400; ALLOWLIST=""
+INTERVAL=15; TIMEOUT=86400; ALLOWLIST=""; NOTIFY_CMD=""; NOTIFY=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --interval) INTERVAL="$2"; shift 2 ;;
     --timeout)  TIMEOUT="$2"; shift 2 ;;
     --allowlist) ALLOWLIST="$2"; shift 2 ;;
+    --notify-cmd) NOTIFY_CMD="$2"; shift 2 ;;
+    --notify) NOTIFY=1; shift ;;
     *) echo "unknown option: $1" >&2; exit 2 ;;
   esac
 done
@@ -96,6 +100,28 @@ for r in (d.get("data") or []):
 }
 
 answered=0
+NOTIFIED_LIST=""   # |id1|id2|... — bash 3.2-safe (no associative arrays)
+
+# notify_once ID TITLE BODY — cross-platform, no OS-specific binaries.
+#   default: BEL + OSC 777/9 desktop-notification sequences (iTerm2, kitty,
+#   WezTerm, Windows Terminal, rxvt), emitted ONLY when stdout is a TTY.
+#   --notify-cmd CMD: CMD runs with NOTIFY_TITLE / NOTIFY_BODY in env —
+#   plug any OS's native notifier (notify-send, PowerShell toast, etc.).
+notify_once() {
+  local id="$1" title="$2" body="$3"
+  case "$NOTIFIED_LIST" in *"|$id|"*) return 1 ;; esac
+  NOTIFIED_LIST="$NOTIFIED_LIST|$id|"
+  if [[ -n "$NOTIFY_CMD" ]]; then
+    NOTIFY_TITLE="$title" NOTIFY_BODY="$body" "$NOTIFY_CMD" &
+    return 0
+  fi
+  if [[ -t 1 ]]; then
+    printf '\a'
+    printf '\033]777;notify;%s;%s\007' "$title" "$body"
+    printf '\033]9;%s\007' "$body"
+  fi
+  return 0
+}
 check_once() {
   local p q
   p="$(pending_count permission)"; q="$(pending_count form)"
@@ -109,6 +135,13 @@ check_once() {
   local detail
   detail="$(pending_detail permission; pending_detail form)" || detail=""
   [[ -n "$detail" ]] && printf '%s\n' "$detail"
+  if [[ -n "$detail" && ( "$NOTIFY" -eq 1 || -n "$NOTIFY_CMD" ) ]]; then
+    while IFS= read -r line; do
+      [[ -z "$line" ]] && continue
+      id="${line%% *}"; text="${line#*| }"
+      notify_once "$id" "opengoal: session needs attention" "$text"
+    done <<< "$detail"
+  fi
   if [[ "$MODE" == "auto" && "$p" != "0" ]]; then
     local ids
     ids="$(auto_answer)" || ids=""

@@ -13,8 +13,8 @@ Proven across 18 test runs. Verified on OpenCode 2.4.3.
 
 ```sh
 git clone https://github.com/phcngyn99/opengoal && cd opengoal
-./install.sh            # @goal skill + /memo + /goals commands (backs up existing)
-# then merge 04-flow-wiring.md into your global AGENTS.md and /reload
+./install.sh --with-flow  # @goal skill + /memo + /goals + the workflow appended to your AGENTS.md
+# then /reload
 ```
 
 ## Arm a goal
@@ -38,5 +38,5 @@ the session only when it is honestly met.
 | `04-flow-wiring.md` | the full workflow (merge this into your AGENTS.md) |
 | `05-test-campaign.md` | 13-run verification campaign |
 | `06-fork-execution.md` | session forks as workers + supervision API |
-| `scripts/` | `ask-supervisor.sh`, `doctor.sh`, `ci-checks.sh` |
+| `scripts/` | `ask-supervisor.sh` (watch pending asks/questions, auto-answer allowlisted, `--notify` alerts), `doctor.sh`, `ci-checks.sh` |
 | `CHANGELOG.md` | release history |

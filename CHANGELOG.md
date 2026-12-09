@@ -5,6 +5,22 @@ documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en
 versioning is semver for a docs corpus — MAJOR for flow-mechanism changes,
 MINOR for new knowledge, PATCH for fixes and presentation.
 
+## [1.5.0] - 2026-12-09
+
+### Added
+
+- `install.sh --with-flow` - one-shot onboarding: appends the goal-wired
+  workflow to the user's global AGENTS.md inside idempotent
+  `<!-- opengoal:flow BEGIN/END -->` markers (rerun-stable, surrounding
+  content preserved); block generated from 04-flow-wiring.md by
+  `scripts/update-flow-block.sh` so it never drifts
+- `ask-supervisor.sh --notify` / `--notify-cmd CMD` - alerts on newly
+  pending asks/questions: portable terminal sequences (BEL + OSC 777/9,
+  TTY-gated, never piped) or a user-supplied notifier command receiving
+  `NOTIFY_TITLE` / `NOTIFY_BODY`; per-request-id dedupe. No OS-specific
+  code paths.
+- `install.sh` now also installs the `/goals` command
+
 ## [1.4.0] - 2026-12-09
 
 ### Added
@@ -83,8 +99,9 @@ MINOR for new knowledge, PATCH for fixes and presentation.
   fixes deployed, fail-safes proven
 - `assets/goal-SKILL.md` and `assets/memo-command.md` — ready-to-install
 
-[Unreleased]: https://github.com/phcngyn99/opengoal/compare/1.4.0...HEAD
+[Unreleased]: https://github.com/phcngyn99/opengoal/compare/1.5.0...HEAD
 [1.4.0]: https://github.com/phcngyn99/opengoal/compare/1.3.0...1.4.0
+[1.5.0]: https://github.com/phcngyn99/opengoal/compare/1.4.0...1.5.0
 [1.3.0]: https://github.com/phcngyn99/opengoal/compare/1.2.1...1.3.0
 [1.2.1]: https://github.com/phcngyn99/opengoal/compare/1.2.0...1.2.1
 [1.2.0]: https://github.com/phcngyn99/opengoal/compare/1.1.0...1.2.0

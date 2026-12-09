@@ -31,8 +31,8 @@ On any newly detected pending ask/question, emit a notification:
   - OSC 9 ; BODY ST (Windows Terminal, rxvt)
   - emitted only when stdout is a TTY (no notifications piped into logs)
 - --notify-cmd CMD: run CMD with TITLE and BODY as env vars
-  NOTIFY_TITLE / NOTIFY_BODY (user plugs osascript, notify-send,
-  powershell toast, anything)
+  NOTIFY_TITLE / NOTIFY_BODY (user plugs any native notifier command -
+  notify-send, PowerShell toast, terminal bell wrappers, anything)
 - dedupe: only notify once per pending request id (track seen ids)
 
 ## Non-goals
