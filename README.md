@@ -4,6 +4,29 @@ Everything learned while wiring the OpenCode native goal feature
 (`/goal`, v2.2.1+) into the superpowers workflow, so it can be reused
 on any machine or project.
 
+## The flow at a glance
+
+```mermaid
+flowchart TD
+    A["Plain prompt"] --> B["brainstorming<br/>design agreed"]
+    B --> C["using-git-worktrees<br/>feature branch off develop"]
+    C --> D["writing-plans<br/>docs/design · docs/plans"]
+    D --> E{"Captain approves<br/>the plan"}
+    E --> F["/memo + arm goal<br/>POST /api/session/<id>/command"]
+    F --> G["Execute in-session<br/>TDD: red → green → commit"]
+    G --> H{"Turn-end reviewer<br/>evidence only"}
+    H -- "not met" --> G
+    H -- "objective met" --> I["Final review<br/>fresh reviewer subagent"]
+    I --> J["Merge to local develop<br/>sync first · MEMORY.md all green"]
+    J --> K["Archive<br/>.ignore/MEMORY-archive · .ignore/plans"]
+    F -. "risky task only" .-> F2["Fork executor<br/>own goal loop"]
+    F2 -. "integrate via git" .-> J
+```
+
+The goal loop is the exit gate: the session cannot release itself — the
+reviewer judges the full objective against visible evidence, every turn,
+until it is honestly met.
+
 ## Contents
 
 | File | What it covers |
