@@ -18,3 +18,14 @@ deferred; fix opportunistically:
   every poll even when clear; skip detail fetch when counts are zero
 - M7 `ci-checks.sh` — README check covers image refs only (not markdown
   links); in-flight exemption is exact-match on the newest section
+
+## From the onboarding-notify review (2026-12-09, deferred Minors)
+
+- `install.sh` --with-flow takes no .bak snapshot of AGENTS.md; os.replace
+  resets permissions and replaces symlinks; mid-write failure can leave
+  AGENTS.md.new behind
+- notify body drops the request id; raw %s interpolation into OSC lets
+  `;` or control chars in titles garble terminal parsing (sanitize)
+- notify_once's nonzero dedupe return survives only because check_once is
+  called as `check_once || true` - fragile at new call sites
+- --notify-cmd failures are silent (backgrounded, exit status discarded)

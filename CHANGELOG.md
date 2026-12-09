@@ -19,7 +19,6 @@ MINOR for new knowledge, PATCH for fixes and presentation.
   TTY-gated, never piped) or a user-supplied notifier command receiving
   `NOTIFY_TITLE` / `NOTIFY_BODY`; per-request-id dedupe. No OS-specific
   code paths.
-- `install.sh` now also installs the `/goals` command
 
 ## [1.4.0] - 2026-12-09
 

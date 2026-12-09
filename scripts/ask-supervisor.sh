@@ -18,8 +18,10 @@
 #          matches the allowlist file (--allowlist, one regex per line)
 #          with decision "once". Forms are NEVER auto-answered.
 #   --notify        desktop-alert via portable terminal sequences on new
-#                   pending items (BEL + OSC 777/9; TTY only, never piped)
-#   --notify-cmd C  run C with NOTIFY_TITLE / NOTIFY_BODY env instead
+#                   pending items in ANY mode (BEL + OSC 777/9; TTY only,
+#                   never piped)
+#   --notify-cmd C  run C (via sh -c, may carry flags; quote the env vars)
+#                   with NOTIFY_TITLE / NOTIFY_BODY set, in ANY mode
 set -euo pipefail
 
 MODE="${1:-}"; SESSION="${2:-}"
@@ -112,7 +114,9 @@ notify_once() {
   case "$NOTIFIED_LIST" in *"|$id|"*) return 1 ;; esac
   NOTIFIED_LIST="$NOTIFIED_LIST|$id|"
   if [[ -n "$NOTIFY_CMD" ]]; then
-    NOTIFY_TITLE="$title" NOTIFY_BODY="$body" "$NOTIFY_CMD" &
+    # sh -c so the command string can carry its own arguments/flags;
+    # quote $NOTIFY_TITLE / $NOTIFY_BODY inside the command string.
+    NOTIFY_TITLE="$title" NOTIFY_BODY="$body" sh -c "$NOTIFY_CMD" &
     return 0
   fi
   if [[ -t 1 ]]; then
@@ -120,6 +124,18 @@ notify_once() {
     printf '\033]777;notify;%s;%s\007' "$title" "$body"
     printf '\033]9;%s\007' "$body"
   fi
+  return 0
+}
+
+notify_from_detail() {
+  local detail="$1" line id text
+  [[ -n "$detail" && ( "$NOTIFY" -eq 1 || -n "$NOTIFY_CMD" ) ]] || return 0
+  while IFS= read -r line; do
+    [[ -z "$line" ]] && continue
+    id="$(printf '%s' "$line" | awk '{print $2}')"
+    text="${line#*| }"
+    notify_once "$id" "opengoal: session needs attention" "$text"
+  done <<< "$detail"
   return 0
 }
 check_once() {
@@ -135,13 +151,7 @@ check_once() {
   local detail
   detail="$(pending_detail permission; pending_detail form)" || detail=""
   [[ -n "$detail" ]] && printf '%s\n' "$detail"
-  if [[ -n "$detail" && ( "$NOTIFY" -eq 1 || -n "$NOTIFY_CMD" ) ]]; then
-    while IFS= read -r line; do
-      [[ -z "$line" ]] && continue
-      id="${line%% *}"; text="${line#*| }"
-      notify_once "$id" "opengoal: session needs attention" "$text"
-    done <<< "$detail"
-  fi
+  notify_from_detail "$detail"
   if [[ "$MODE" == "auto" && "$p" != "0" ]]; then
     local ids
     ids="$(auto_answer)" || ids=""
@@ -167,6 +177,7 @@ case "$MODE" in
     echo "pending: $p ask(s), $q question(s)"
     detail="$(pending_detail permission; pending_detail form)" || detail=""
     [[ -n "$detail" ]] && printf '%s\n' "$detail"
+    notify_from_detail "$detail"
     if [[ "$p" == "0" && "$q" == "0" ]]; then
       echo "clear: nothing pending"; exit 0
     else
@@ -182,6 +193,7 @@ case "$MODE" in
         echo "pending: $pc ask(s), $qc question(s)"
         detail="$(pending_detail permission; pending_detail form)" || detail=""
         [[ -n "$detail" ]] && printf '%s\n' "$detail"
+        notify_from_detail "$detail"
         echo "attention needed (watch mode does not answer; use auto)"
         exit 3
       fi

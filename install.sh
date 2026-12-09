@@ -63,7 +63,7 @@ done
 # place; everything outside the markers is untouched. Write via temp+mv.
 if [[ $WITH_FLOW -eq 1 ]]; then
   BLOCK="$SCRIPT_DIR/assets/flow-agents-block.md"
-  AGENTS="${OPENGOAL_AGENTS_PATH:-$(dirname "$DEST_BASE")/AGENTS.md}"
+  AGENTS="${OPENGOAL_AGENTS_PATH:-$DEST_BASE/AGENTS.md}"
   if [[ ! -f "$BLOCK" ]]; then
     echo "ERROR: missing $BLOCK" >&2; rc=1
   else
@@ -74,11 +74,23 @@ BEGIN = "<!-- opengoal:flow BEGIN -->"
 END = "<!-- opengoal:flow END -->"
 b = open(block).read()
 cur = open(agents).read() if os.path.exists(agents) else ""
-if BEGIN in cur and END in cur:
+nb, ne = cur.count(BEGIN), cur.count(END)
+if nb != ne or nb > 1:
+    if nb == 0 and ne == 0:
+        pass  # fresh file - append below
+    else:
+        print(f"ERROR: malformed flow markers in {agents} "
+              f"(BEGIN x{nb}, END x{ne}) - fix or remove them manually; "
+              "nothing was written.", file=sys.stderr)
+        raise SystemExit(1)
+if nb == 1 and ne == 1:
     pre = cur.split(BEGIN, 1)[0]
     post = cur.split(END, 1)[1]
     # The block file already carries its own BEGIN/END markers - it IS the
-    # marker region. Never re-wrap it.
+    # marker region. Never re-wrap it. Strip exactly one seam newline from
+    # post when the block already ends with one, so reruns are byte-stable.
+    if b.endswith("\n") and post.startswith("\n"):
+        post = post[1:]
     new = pre + b + post
     action = "replaced in"
 else:
