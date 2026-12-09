@@ -1,0 +1,75 @@
+# Changelog
+
+All notable changes to the OpenCode Goal System knowledge base are
+documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
+versioning is semver for a docs corpus — MAJOR for flow-mechanism changes,
+MINOR for new knowledge, PATCH for fixes and presentation.
+
+## [1.3.0] - 2026-12-09
+
+### Added
+
+- README banner: full-diagram PNG with automatic dark/light theme switching
+  (`docs/goal-flow-dark.png`, `docs/goal-flow-light.png`), exported from the
+  interactive Archify diagram
+- Interactive diagram source kept at
+  `.archify/workflow-goal-flow-simple/` (open `goal-flow.html` locally;
+  its Export menu produces PNG/JPEG/WebP/SVG/WebM)
+
+### Changed
+
+- README flow-at-a-glance switched from Mermaid to the diagram banner
+
+## [1.2.1] - 2026-12-09
+
+### Fixed
+
+- Mermaid label used angle brackets (`<id>`) that GitHub could parse as
+  HTML — replaced with `:id` notation
+
+## [1.2.0] - 2026-12-09
+
+### Added
+
+- `04-flow-wiring.md`: proven fork-execution rule mirroring the deployed
+  AGENTS.md section 9.2 — fork for high-uncertainty tasks, re-arm the goal
+  on the fork, git-mediated integration, one executor at a time
+
+## [1.1.0] - 2026-12-09
+
+### Added
+
+- `06-fork-execution.md`: session forks as workers — the 5-run test battery
+  (zero-human run, messy-reality recovery, contradiction safety, parent
+  isolation, boundary fork), the supervision API (pending permission asks,
+  question forms, goal state via sqlite), and hang-diagnosis mechanics
+- Discovery: the permission-ask system works internally — asks silently
+  hang headless sessions and are answerable at
+  `POST /api/session/{id}/permission/{requestID}/reply`
+- Discovery: user questions are forms —
+  `GET /api/session/{id}/form` + `POST .../form/{formID}/reply`
+- Discovery: goal state is not exposed over REST (`GET .../goal` is 404);
+  read it from the sqlite kv store
+
+## [1.0.0] - 2026-12-09
+
+### Added
+
+- Initial public release of the knowledge base
+- `01-discovery.md` — the reproducible discovery method (API probe, binary
+  decode, route test)
+- `02-mechanism.md` — the `opencode.goal` plugin internals: Goal.State
+  schema, verdicts, 50-round cap, fail-safes
+- `03-invocation.md` — every arming/control path: native `/goal`, the
+  session-command API, the `@goal` skill, `/memo`
+- `04-flow-wiring.md` — the goal-wired superpowers workflow as deployed
+- `05-test-campaign.md` — the 13-run verification campaign: defects found,
+  fixes deployed, fail-safes proven
+- `assets/goal-SKILL.md` and `assets/memo-command.md` — ready-to-install
+
+[Unreleased]: https://github.com/phcngyn99/opengoal/compare/1.3.0...HEAD
+[1.3.0]: https://github.com/phcngyn99/opengoal/compare/1.2.1...1.3.0
+[1.2.1]: https://github.com/phcngyn99/opengoal/compare/1.2.0...1.2.1
+[1.2.0]: https://github.com/phcngyn99/opengoal/compare/1.1.0...1.2.0
+[1.1.0]: https://github.com/phcngyn99/opengoal/compare/1.0.0...1.1.0
+[1.0.0]: https://github.com/phcngyn99/opengoal/releases/tag/v1.0.0

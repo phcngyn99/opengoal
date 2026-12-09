@@ -21,6 +21,7 @@ exportable to PNG/SVG/WebM from its Export menu).
 
 | File | What it covers |
 |---|---|
+| `CHANGELOG.md` | release history of this knowledge base |
 | `01-discovery.md` | How the mechanism was found: API probing, binary decoding — a reproducible method |
 | `02-mechanism.md` | The `opencode.goal` plugin internals: states, routes, verdict schema, limits |
 | `03-invocation.md` | Every way to arm/pause/resume/clear a goal: native `/goal`, `@goal` skill, API command |

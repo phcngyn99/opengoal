@@ -1,0 +1,307 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Goal-Wired Superpowers Flow",
+    "subtitle": "Plain prompt in, archived outcome out \u2014 reviewer-enforced at every turn end",
+    "quality_profile": "showcase",
+    "locale": "en",
+    "output": ".archify/workflow-goal-flow-simple/goal-flow.html",
+    "repository": {
+      "url": "https://github.com/phcngyn99/opengoal",
+      "provider": "github",
+      "revision": "c0d2d0572631d49820ecdeb51432f0f64ecfbce5"
+    }
+  },
+  "lanes": [
+    {
+      "id": "captain",
+      "label": "Captain (You)"
+    },
+    {
+      "id": "skills",
+      "label": "Superpowers Skills"
+    },
+    {
+      "id": "loop",
+      "label": "Native Goal Loop",
+      "variant": "exception"
+    },
+    {
+      "id": "build",
+      "label": "Execution"
+    },
+    {
+      "id": "ship",
+      "label": "Branch & Ship"
+    }
+  ],
+  "phases": [
+    {
+      "id": "design",
+      "label": "Design",
+      "fromCol": 0,
+      "toCol": 2
+    },
+    {
+      "id": "wire",
+      "label": "Goal wiring",
+      "fromCol": 3,
+      "toCol": 3,
+      "variant": "emphasis"
+    },
+    {
+      "id": "run",
+      "label": "Loop-supervised build",
+      "fromCol": 4,
+      "toCol": 4,
+      "variant": "dashed"
+    },
+    {
+      "id": "ship",
+      "label": "Ship + archive",
+      "fromCol": 5,
+      "toCol": 5
+    }
+  ],
+  "mainPath": [
+    "prompt",
+    "brainstorm",
+    "worktree",
+    "plan",
+    "arm",
+    "execute",
+    "reviewer",
+    "release",
+    "merge",
+    "archive"
+  ],
+  "nodes": [
+    {
+      "id": "prompt",
+      "lane": "captain",
+      "col": 0,
+      "type": "external",
+      "label": "Plain Prompt",
+      "sublabel": "no skill names needed",
+      "sources": [
+        {
+          "path": "04-flow-wiring.md",
+          "line": 11,
+          "label": "flow start"
+        }
+      ]
+    },
+    {
+      "id": "brainstorm",
+      "lane": "skills",
+      "col": 1,
+      "type": "backend",
+      "label": "brainstorming",
+      "sublabel": "design agreed",
+      "sources": [
+        {
+          "path": "04-flow-wiring.md",
+          "line": 11,
+          "label": "step 1"
+        }
+      ]
+    },
+    {
+      "id": "worktree",
+      "lane": "skills",
+      "col": 2,
+      "type": "backend",
+      "label": "using-git-worktrees",
+      "sublabel": "feature branch off develop",
+      "sources": [
+        {
+          "path": "04-flow-wiring.md",
+          "line": 12,
+          "label": "step 2"
+        }
+      ]
+    },
+    {
+      "id": "plan",
+      "lane": "skills",
+      "col": 3,
+      "type": "database",
+      "label": "Plan + Design Docs",
+      "sublabel": "docs/plans \u00b7 docs/design",
+      "sources": [
+        {
+          "path": "04-flow-wiring.md",
+          "line": 14,
+          "label": "step 3"
+        }
+      ]
+    },
+    {
+      "id": "arm",
+      "lane": "loop",
+      "col": 3,
+      "type": "security",
+      "label": "/memo + Arm Goal",
+      "sublabel": "POST /api/session/:id/command",
+      "tag": "objective re-injected every turn",
+      "sources": [
+        {
+          "path": "04-flow-wiring.md",
+          "line": 19,
+          "label": "step 4"
+        }
+      ]
+    },
+    {
+      "id": "execute",
+      "lane": "build",
+      "col": 4,
+      "type": "backend",
+      "label": "In-session Executor",
+      "sublabel": "TDD \u00b7 red, green, commit",
+      "tag": "fork for risky work",
+      "sources": [
+        {
+          "path": "04-flow-wiring.md",
+          "line": 29,
+          "label": "step 5"
+        }
+      ]
+    },
+    {
+      "id": "reviewer",
+      "lane": "loop",
+      "col": 4,
+      "type": "security",
+      "label": "Turn-End Reviewer",
+      "sublabel": "visible evidence only",
+      "sources": [
+        {
+          "path": "04-flow-wiring.md",
+          "line": 56,
+          "label": "exit gate"
+        }
+      ],
+      "tag": "not met -> the session continues"
+    },
+    {
+      "id": "release",
+      "lane": "captain",
+      "col": 5,
+      "type": "external",
+      "label": "Goal Released",
+      "sublabel": "full objective judged met"
+    },
+    {
+      "id": "merge",
+      "lane": "ship",
+      "col": 5,
+      "type": "security",
+      "label": "Merge Gate",
+      "sublabel": "sync develop \u00b7 MEMORY.md all green",
+      "sources": [
+        {
+          "path": "04-flow-wiring.md",
+          "line": 59,
+          "label": "step 8"
+        }
+      ]
+    },
+    {
+      "id": "archive",
+      "lane": "ship",
+      "col": 5,
+      "yOffset": 116,
+      "type": "database",
+      "label": "Archival Housekeeping",
+      "sublabel": ".ignore/ archives \u00b7 design doc stays",
+      "sources": [
+        {
+          "path": "04-flow-wiring.md",
+          "line": 75,
+          "label": "housekeeping"
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "prompt",
+      "to": "brainstorm"
+    },
+    {
+      "id": "e2",
+      "from": "brainstorm",
+      "to": "worktree",
+      "label": "design agreed",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e3",
+      "from": "worktree",
+      "to": "plan",
+      "label": "bite-sized plan"
+    },
+    {
+      "id": "e4",
+      "from": "plan",
+      "to": "arm",
+      "label": "Captain approves",
+      "variant": "security"
+    },
+    {
+      "id": "e5",
+      "from": "arm",
+      "to": "execute",
+      "label": "goal active - work begins",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e6",
+      "from": "execute",
+      "to": "reviewer",
+      "label": "turn ends - judged",
+      "fromSide": "top",
+      "toSide": "bottom",
+      "route": "straight"
+    },
+    {
+      "id": "e8",
+      "from": "reviewer",
+      "to": "release",
+      "label": "done - evidence cited",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e9",
+      "from": "release",
+      "to": "merge"
+    },
+    {
+      "id": "e10",
+      "from": "merge",
+      "to": "archive",
+      "label": "one chore branch"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "The Wire",
+      "items": [
+        "The goal has no agent-facing tool - arming goes through the session-command API",
+        "The objective is the per-turn spec: re-injected every turn, the only text the reviewer judges against"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Exit Discipline",
+      "items": [
+        "The reviewer trusts only visible evidence; a premature completion is rejected",
+        "clear is sent only on the Captain's explicit word; armed objectives cannot be edited"
+      ]
+    }
+  ]
+}
