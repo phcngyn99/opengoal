@@ -26,9 +26,26 @@ plugin; the skills are untouched, this file directs them.
    boundaries, error paths, definition of done. It is re-injected every turn
    and is the only text the reviewer judges against. Re-read it for
    contradictions before arming. Never send `clear`.
-5. **`subagent-driven-development`** (or `executing-plans` for cheaper runs)
-   — execute inside the `/goal` loop, with **`test-driven-development`**
+5. **`executing-plans`** — execute in-session by default, one task at a
+   time, inside the `/goal` loop, with **`test-driven-development`**
    governing every step.
+
+   **Fork execution (risky work only, proven across a 5-run battery):**
+   for a high-uncertainty task the agent may fork the session —
+   `opencode api post "/api/session/$OPENCODE_SESSION_ID/fork" --data '{}'`
+   — re-arm the same objective on the fork via the goal command, execute
+   the risky approach there, and integrate the outcome via git. Report the
+   fork's session ID first. While the fork works, the parent stays
+   conversational (one executor at a time). The parent supervises the
+   fork: pending permission asks via
+   `GET/POST /api/session/<forkID>/permission[/{requestID}/reply]`
+   (decision: once/always/reject); pending questions via
+   `GET .../form` + `POST .../form/{formID}/reply`
+   (`{"answer":{"<key>":"<option>"}}`). Goal state is read from the sqlite
+   kv store, never REST (`GET .../goal` is 404). Never run parent and fork
+   concurrently; never `clear` the parent's goal to enable a fork; never
+   merge a fork the reviewer has not judged complete — a failed fork is
+   abandoned, not merged.
 6. **Verification, two skills, every verdict**: `requesting-code-review`
    (dispatch with SHAs + requirements, never session history);
    `receiving-code-review` (verify before implementing, no performative
