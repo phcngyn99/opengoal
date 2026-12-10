@@ -65,7 +65,7 @@ Implement the accepted design in docs/design/2026-12-10-superpowers-plugin-insta
 1. TDD order held: the failing --with-flow smoke was added and observed FAILING before install.sh was changed.
 2. ./scripts/ci-checks.sh prints "ci-checks: all green" and includes a PASS line for "install --with-flow smoke (temp dir)".
 3. OPENGOAL_CONFIG_DIR=$(mktemp -d) ./install.sh --with-flow prints "SKIP: superpowers plugin install (OPENGOAL_CONFIG_DIR sandboxed install)", writes opengoal:flow BEGIN/END markers into that temp AGENTS.md exactly once each, and never runs opencode plugin add.
-4. On this machine (superpowers already configured) a plain ./install.sh --with-flow prints "superpowers: already configured (plugins entry found)" and the rest of the install succeeds with "install: OK".
+4. On this machine (superpowers already configured) a plain ./install.sh --with-flow --force prints "superpowers: already configured (plugins entry found" and the rest of the install succeeds with "install: OK".
 5. bash -n install.sh passes; shellcheck (if installed) reports no new findings.
 6. README.md install is two steps (clone+run, /reload), keeps the plugin-not-skills-copy bullet, and demotes the upstream guide to fallback prose.
 7. CHANGELOG.md has a [1.6.0] section documenting the self-install behavior, the sandbox skip, the fallback, and the coexistence note.
@@ -175,9 +175,9 @@ Expected: every line PASS, final line `ci-checks: all green`, including
 
 Run: `./install.sh --with-flow --force` (real config, superpowers entry
 present, assets already installed from the earlier run)
-Expected: `superpowers: already configured (plugins entry found)`, backup
-lines for the three assets, `flow block: replaced in ...AGENTS.md`,
-`install: OK`.
+Expected: `superpowers: already configured (plugins entry found in ...)` —
+the matched config file is named — plus backup lines for the three assets,
+`flow block: replaced in ...AGENTS.md`, `install: OK`.
 
 **Step 4: commit**
 

@@ -46,9 +46,10 @@
 | 4 | Under `--with-flow` only | New flag; always-on | The warning lives there today; bare install stays superpowers-free (recorded design); CI smoke unaffected |
 | 5 | Skip when `OPENGOAL_CONFIG_DIR` is set | Let it install | The var is the CI/test sandbox hook (`ci-checks.sh` #7); a redirected config dir must never trigger a real global `plugin add` |
 | 6 | Skills-only copies: note, never delete | Back up + remove the copies | Copies may be managed/governed content (e.g. Ashley `ashleycode-generated` frontmatter); dedupe means the plugin adds only what is missing |
-| 7 | Old warn+link block becomes the failure path | Delete it | Still the right guidance when the CLI is missing or the add fails |
+| 7 | Old warn+link block becomes the failure path | Delete it | Still the right guidance when the CLI is missing or the add fails. The block structure and warn-never-aborts semantics were kept; the two WARN message texts were rewritten (the old text referenced the removed `$missing` variable and the old detection wording) — not verbatim. |
 | 8 | Add a `--with-flow` CI smoke | Rely on bash -n/shellcheck only | Directly exercises the new decision logic; network-free thanks to decision #5 |
 | 9 | Version 1.6.0 | PATCH | MINOR: new installer capability, not a flow-mechanism change (per the corpus semver note in CHANGELOG.md) |
+| 10 | Detection tightened post-review: grep `superpowers@` (not bare `superpowers`), sandbox guard checked first, matched config file echoed | Keep bare-substring detection | A comment-only "superpowers" mention in a config previously produced a false "already configured" — before the change that merely suppressed a warning, now it silently defeats the feature while claiming success. `superpowers@` matches every entry form `plugin add` writes without adding a dependency; the echoed file path makes any residual false positive diagnosable. |
 
 ## Final design
 
