@@ -2,7 +2,7 @@
 
 Agent-armed goal loop for OpenCode: the native `/goal` feature, wired into
 the superpowers workflow — self-arming, reviewer-enforced, self-archiving.
-Proven across 18 test runs. Verified on OpenCode 2.4.3.
+Proven across 19 test runs. Verified on OpenCode 2.4.3.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/goal-flow-dark.png">
@@ -13,7 +13,7 @@ Proven across 18 test runs. Verified on OpenCode 2.4.3.
 
 | | |
 |---|---|
-| **What** | Native `/goal` wired into the superpowers workflow — self-arming, reviewer-enforced, self-archiving. 18 test runs, OpenCode 2.4.3. |
+| **What** | Native `/goal` wired into the superpowers workflow — self-arming, reviewer-enforced, self-archiving. 19 test runs, OpenCode 2.4.3. |
 | **Install** | 2 steps below |
 | **Arm** | `@goal <objective>` in any prompt (API path below) |
 | **Tooling** | [CodeGraph](https://github.com/colbymchenry/codegraph) for graph-speed exploration |

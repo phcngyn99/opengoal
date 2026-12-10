@@ -1,6 +1,18 @@
 # 01 — Discovery: how the goal mechanism was found
 
-A reproducible method for uncovering undocumented OpenCode capabilities.
+**TL;DR —** Slash commands in OpenCode are server-side plugin registrations,
+not UI decorations: anything invokable in the TUI is reachable through
+`POST /api/session/{sessionID}/command` — including native commands with no
+agent tool. The goal mechanism was found and armed through exactly that
+route.
+
+| Step | Action | What it proved |
+|---|---|---|
+| 1 · Dead ends | Tool catalog, published spec, prompting probe | No goal tool exists; no spec route; the agent only improvises (writes a `GOAL.md` checklist) — no native goal armed |
+| 2 · Probe the live server | `opencode api get "/api/session/goal"` | A validation error naming `sessionID` proves the undocumented route is real |
+| 3 · Decode the binary | `strings` + `grep "opencode.goal"` | Plugin definition, Goal.State schema, verdict enum, storage key scheme, full command handler (arm/pause/resume/clear/limits) |
+| 4 · Delivery route | `POST /api/session/{id}/command` with `{name, text}` | The documented route invokes any registered command server-side |
+| 5 · Live test | Arm `count 1 to 5, one number per line` | State created (`active`), two synthetics injected, agent woke autonomously, reviewer judged `complete` with an evidence-citing reason |
 
 ## Step 1 — Confirm the agent-facing dead ends
 
@@ -32,10 +44,6 @@ strings /path/to/opencode/binary > /tmp/oc_strings.txt
 grep -n "opencode.goal" /tmp/oc_strings.txt
 ```
 
-Found: the plugin definition, the Goal.State schema, the verdict enum, the
-storage key scheme, and the full goal command handler (arming, pause,
-resume, clear, limits).
-
 ## Step 4 — Find the delivery route
 
 The API exposes `POST /api/session/{sessionID}/command` (documented) whose
@@ -49,10 +57,6 @@ invokable through the same route the TUI uses.
 opencode api post "/api/session/$SES/command" \
   --data '{"name":"goal","text":"count from 1 to 5, one number per line"}'
 ```
-
-Observed: goal state created (`status: active`), two synthetic messages
-injected, the agent woke autonomously, performed the work, and the turn-end
-reviewer judged the goal `complete` with an evidence-citing reason.
 
 ## Key lesson
 

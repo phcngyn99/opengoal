@@ -1,8 +1,18 @@
 # 03 — Every way to arm and control a goal
 
-## A. Human, TUI composer — native command
+**TL;DR —** Four paths: the TUI composer (`/goal` as first token only), the
+API route (works anywhere), the `@goal` skill (mid-prompt), and `/memo` for
+the durable record. Objectives are capped at 4000 characters; goal state is
+read from sqlite, never REST.
 
-Only recognized as the FIRST token of the submitted message:
+| Path | Who/where | Key constraint |
+|---|---|---|
+| A · `/goal` composer command | Human, TUI | Recognized only as the FIRST token; mid-prompt `/goal` is plain text |
+| B · API route | Agent or human, any shell | `POST /api/session/{id}/command`, `{name, text}`; `text` = objective or `pause`/`resume`/`clear` |
+| C · `@goal` skill | Agent, mid-prompt | Skill must be advertised; carries a double-arm guard |
+| D · `/memo` command | Both | Appends a dated bullet to the repo's `MEMORY.md`; the durable record |
+
+## A. Human, TUI composer — native command
 
 ```
 /goal <objective>          arm
@@ -28,7 +38,10 @@ opencode api post "/api/session/$SES/command" --data '{"name":"goal","text":"cle
 - `$OPENCODE_SESSION_ID` is available as an env var inside the agent's shell.
 - The objective is limited to 4000 characters.
 - If the objective contains quotes, build the JSON with `python3 -c
-  "import json, ..."` or write it to a temp file first.
+  "import json, ..."` or write it to a temp file first. Note: `opencode api
+  post` does not support curl-style `--data @file` (verified 2026-12-10,
+  HTTP 400 "Expected a valid JSON body") — pass the body inline via
+  `"$(cat file)"` instead.
 
 ## C. Agent, via the `@goal` skill (mid-prompt trigger)
 
@@ -56,8 +69,9 @@ the native goal (armed by the agent) enforces it in-session.
 
 ## Reading goal state
 
+REST does not expose it (`GET .../goal` is 404). Read the kv store:
+
 ```sh
-opencode api post|get — only get is exposed:
 sqlite3 ~/.local/share/opencode/opencode.db \
   "SELECT value FROM kv WHERE key LIKE '%goal%session%'"
 # → Goal.State JSON (objective, status, rounds, reason, ...)

@@ -1,14 +1,19 @@
 # 02 — The opencode.goal plugin: decoded internals
 
-Facts extracted from the OpenCode v2.4.3 binary (method in `01-discovery.md`).
+**TL;DR —** The native goal is a server-side plugin (`opencode.goal`): state
+lives in the sqlite kv store, the objective is re-injected every turn, a
+turn-end reviewer judges only against it, and six fail-safes keep the loop
+honest — including one discovered 2026-12-10: *any* second server boot (even
+a standalone diagnostic) pauses active goals.
 
 ## Identity and storage
 
-- Plugin id: `opencode.goal`
-- Storage: key-value store, key = `session:<sessionID>`
-  (visible in `opencode.db` table `kv`, key rendered as
-  `plugin:<hex(opencode.goal)>:session:<sessionID>`)
-- Removing the key removes the goal.
+| Fact | Value |
+|---|---|
+| Plugin id | `opencode.goal` |
+| Storage | kv store, key `plugin:<hex(opencode.goal)>:session:<sessionID>` (visible in `opencode.db` table `kv`) |
+| Removing the key | Removes the goal |
+| Rounds counter | Counts `continue` cycles — a first-pass `done` verdict completes at `rounds: 0` (observed live 2026-12-10) |
 
 ## Goal.State schema
 
@@ -29,8 +34,6 @@ Facts extracted from the OpenCode v2.4.3 binary (method in `01-discovery.md`).
 - `boot` is a per-server-process uuid. On server restart the boot mismatch
   auto-pauses the goal with reason "The server restarted while the goal was
   active". Resume re-arms with a fresh boot and `rounds: 1`.
-- `maxRounds` 50: reaching it pauses the goal ("Reached the limit of 50
-  rounds").
 
 ## Reviewer verdict schema
 
@@ -38,10 +41,16 @@ Facts extracted from the OpenCode v2.4.3 binary (method in `01-discovery.md`).
 { "verdict": "done | continue | blocked | paused | wait", "reason": "...", "next_step": "..." }
 ```
 
-- `wait` is used when a background shell is running whose result the goal
-  needs; the loop defers judging until the shell completes.
-- Stall detection: repeated turns without net progress pause the goal with
-  "Not making progress: ...".
+| Verdict | Meaning |
+|---|---|
+| `done` | Objective met on visible evidence → status `complete` |
+| `continue` | Not met → keep working (rounds increments) |
+| `blocked` | Unsatisfiable/contradictory objective → goal paused |
+| `paused` | Manual or fail-safe pause |
+| `wait` | A background shell is running whose result the goal needs — judgment deferred until the shell completes |
+
+Stall detection: repeated turns without net progress pause the goal with
+"Not making progress: ...".
 
 ## Turn-end reviewer prompt (as injected at arming)
 
@@ -86,15 +95,15 @@ write state; session synthetic injection with metadata {source:"goal", goalID}
 - resume → {status:"active", rounds:1, boot: fresh} + synthetic "The user resumed the goal."
 - clear → remove state
 
-## Command usage string
-
-`Usage: /goal <objective> | pause | resume | clear`
+Command usage string: `Usage: /goal <objective> | pause | resume | clear`
 
 ## Fail-safes observed live
 
-1. Contradictory objective → reviewer verdict `blocked` → goal paused
-   ("The objective is self-contradictory: ..."). An armed objective cannot
-   be edited; the fix is clear (explicit user intent) + re-arm.
-2. Stall → paused ("Not making progress: ...").
-3. Reviewer request too large for the model → auto-compact, then re-judge.
-4. Server restart → paused (boot mismatch).
+| # | Trigger | Result |
+|---|---|---|
+| 1 | Contradictory objective | Reviewer verdict `blocked` → paused ("The objective is self-contradictory: ..."). An armed objective cannot be edited; the fix is clear (explicit user intent) + re-arm. |
+| 2 | Stall (repeated turns, no net progress) | Paused ("Not making progress: ...") |
+| 3 | Reviewer request too large for the model | Auto-compact, then re-judge |
+| 4 | Server restart | Paused (boot mismatch, "The server restarted while the goal was active"); resume re-arms with a fresh boot and `rounds: 1` |
+| 5 | `maxRounds` 50 reached | Paused ("Reached the limit of 50 rounds") |
+| 6 | **Sibling server boot** (discovered 2026-12-10) | Any second server process that opens the shared kv — e.g. `opencode run --standalone` diagnostics — trips the same boot-mismatch pause, although the shared service itself never restarted; the reason text still claims a restart. **Proven causally**: a rounds-0 goal went `active → paused` within ~3 s of a single deliberate standalone boot. Consequence: avoid running any second opencode server while a goal is active anywhere; if a goal shows this pause, resume it after confirming no work was lost. |

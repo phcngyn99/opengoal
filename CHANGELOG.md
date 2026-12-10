@@ -5,6 +5,34 @@ documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en
 versioning is semver for a docs corpus — MAJOR for flow-mechanism changes,
 MINOR for new knowledge, PATCH for fixes and presentation.
 
+## [1.7.0] - 2026-12-10
+
+### Added
+
+- All six knowledge docs (01-06) restructured to the tldr presentation
+  style: answer-first TL;DR block plus a compact table per doc; every fact,
+  command, and code block preserved unchanged.
+- New mechanism knowledge, discovered and causally proven during the run-14
+  tmux live test: any second server process that opens the shared kv store
+  — e.g. `opencode run --standalone` diagnostics — pauses active goals via
+  the boot-mismatch fail-safe, although the shared service never restarted
+  and the pause reason text still claims a restart
+  (02-mechanism.md fail-safe 6). One deliberate standalone boot paused a
+  rounds-0 goal within ~3 s; resume recovered cleanly and the goal
+  completed.
+- `04-flow-wiring.md`: new "Goal survival rules" — no second opencode
+  server while a goal is active anywhere; check the kv store and resume
+  understood pauses after any restart. `assets/flow-agents-block.md`
+  regenerated from 04.
+- Run 14 recorded in 05-test-campaign.md: the tmux live test (two goals,
+  five features, pause reproduction + recovery, rounds-semantics detail,
+  and a supervisor-side bookkeeping-commit recurrence).
+- 03-invocation.md: `opencode api post` does not support curl-style
+  `--data @file` (HTTP 400 "Expected a valid JSON body") — pass the body
+  inline via `"$(cat file)"`.
+- 02-mechanism.md: the rounds counter counts `continue` cycles — a
+  first-pass `done` verdict completes at `rounds: 0` (observed live).
+
 ## [1.6.0] - 2026-12-10
 
 ### Added
