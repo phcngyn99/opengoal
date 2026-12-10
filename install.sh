@@ -36,28 +36,44 @@ if command -v opencode >/dev/null 2>&1; then
 fi
 
 # The --with-flow block directs obra/superpowers skills by name. Superpowers
-# installs either as an OpenCode plugin (a "plugins" entry mentioning
-# superpowers in opencode.json/opencode.jsonc) or, on older setups, as skills
-# copied into the config's skills/ directory. Detect either signal; if
-# neither, warn with the upstream install guide. A warning never aborts the
-# install — same policy as the missing-CLI case above.
+# must be installed as a PLUGIN (a plugins entry in opencode.json(c)) — the
+# plugin's bootstrap hook injects the using-superpowers skill into every
+# request; a skills-only copy has no hook. When no entry is detected, install
+# it via `opencode plugin add` (pinned v7.0.2 — the commit the vendored
+# superpowers/ submodule pins). Skipped in OPENGOAL_CONFIG_DIR sandboxed
+# installs (the CI smoke hook). A warning never aborts the install — same
+# policy as the missing-CLI case.
 if [[ $WITH_FLOW -eq 1 ]]; then
-  sp_configured=0
-  for cfg in "$DEST_BASE/opencode.jsonc" "$DEST_BASE/opencode.json"; do
-    if grep -qs "superpowers" "$cfg"; then sp_configured=1; fi
-  done
-  if [[ $sp_configured -eq 0 ]]; then
-    missing=""
-    for s in brainstorming using-git-worktrees writing-plans executing-plans \
-             test-driven-development requesting-code-review receiving-code-review \
-             finishing-a-development-branch; do
-      [[ -d "$DEST_BASE/skills/$s" ]] || missing="$missing $s"
+  SP_SPEC="superpowers@git+https://github.com/obra/superpowers.git#v7.0.2"
+  SP_GUIDE="https://raw.githubusercontent.com/obra/superpowers/refs/tags/v7.0.2/.opencode/INSTALL.md"
+  if [[ -n "${OPENGOAL_CONFIG_DIR:-}" ]]; then
+    echo "SKIP: superpowers plugin install (OPENGOAL_CONFIG_DIR sandboxed install)"
+  else
+    sp_cfg=""
+    for cfg in "$DEST_BASE/opencode.jsonc" "$DEST_BASE/opencode.json"; do
+      if grep -qs "superpowers@" "$cfg"; then sp_cfg="$cfg"; fi
     done
-    if [[ -n "$missing" ]]; then
-      echo "WARN: obra/superpowers not detected (no plugin entry in opencode.json*;" \
-        "missing flow skills in $DEST_BASE/skills:$missing)"
-      echo "      The --with-flow block directs superpowers skills; install it first:"
-      echo "      https://raw.githubusercontent.com/obra/superpowers/refs/heads/main/.opencode/INSTALL.md"
+    if [[ -n "$sp_cfg" ]]; then
+      echo "superpowers: already configured (plugins entry found in $sp_cfg)"
+    elif ! command -v opencode >/dev/null 2>&1; then
+      echo "WARN: opencode CLI not found — cannot install the superpowers plugin."
+      echo "      Install it first: $SP_GUIDE"
+    elif opencode plugin add "$SP_SPEC"; then
+      echo "installed: superpowers plugin ($SP_SPEC)"
+      sp_skills=0
+      for s in brainstorming using-git-worktrees writing-plans executing-plans \
+               test-driven-development requesting-code-review receiving-code-review \
+               finishing-a-development-branch; do
+        [[ -d "$DEST_BASE/skills/$s" ]] && sp_skills=1
+      done
+      if [[ $sp_skills -eq 1 ]]; then
+        echo "NOTE: superpowers-named skills also exist in $DEST_BASE/skills —"
+        echo "      OpenCode dedupes skill ids and those local copies win; the"
+        echo "      plugin's bootstrap hook still loads. Nothing was removed."
+      fi
+    else
+      echo "WARN: 'opencode plugin add' failed — install the superpowers plugin manually:"
+      echo "      $SP_GUIDE"
     fi
   fi
 fi

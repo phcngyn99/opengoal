@@ -5,6 +5,36 @@ documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en
 versioning is semver for a docs corpus — MAJOR for flow-mechanism changes,
 MINOR for new knowledge, PATCH for fixes and presentation.
 
+## [1.6.0] - 2026-12-10
+
+### Added
+
+- `install.sh --with-flow` installs obra/superpowers itself when no plugins
+  entry is detected: `opencode plugin add
+  superpowers@git+https://github.com/obra/superpowers.git#v7.0.2` — the same
+  commit the vendored `superpowers/` submodule pins. Detection matches a
+  plausible plugins entry (`superpowers@`), not any occurrence of the word,
+  and echoes the matched config file; the sandbox skip is checked first;
+  the fallback guide URL is pinned to the v7.0.2 tag. Skipped in
+  `OPENGOAL_CONFIG_DIR` sandboxed installs; falls back to the warn +
+  upstream-guide path when the CLI is missing or the add fails; notes
+  (never deletes) when superpowers-named skills-only copies already exist —
+  OpenCode dedupes and local copies win; the plugin's bootstrap hook still
+  loads. The warn-never-aborts policy is unchanged.
+- `ci-checks.sh`: second install smoke — `--with-flow` into a temp dir,
+  asserting the flow block landed exactly once and the plugin add was
+  skipped in the sandbox; plus three stub-based smokes (fake `opencode` on
+  PATH, temp HOME, network-free) covering plugin-add success with the
+  coexistence note, plugin-add failure with the fallback WARN and
+  `install: OK`, and detection precision against a comment-only config
+  mention.
+
+### Changed
+
+- README: install is two steps — `./install.sh --with-flow` (now also
+  installs the superpowers plugin) and `/reload`; the upstream install
+  guide is the fallback, not a required manual step.
+
 ## [1.5.2] - 2026-12-10
 
 ### Changed

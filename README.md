@@ -14,30 +14,31 @@ Proven across 18 test runs. Verified on OpenCode 2.4.3.
 | | |
 |---|---|
 | **What** | Native `/goal` wired into the superpowers workflow — self-arming, reviewer-enforced, self-archiving. 18 test runs, OpenCode 2.4.3. |
-| **Install** | 3 steps below (superpowers first) |
+| **Install** | 2 steps below |
 | **Arm** | `@goal <objective>` in any prompt (API path below) |
 | **Tooling** | [CodeGraph](https://github.com/colbymchenry/codegraph) for graph-speed exploration |
 | **Docs** | full map in the table below |
 
 ## Install
 
-1. Install the [obra/superpowers](https://github.com/obra/superpowers) plugin
-   first ([OpenCode install guide](https://raw.githubusercontent.com/obra/superpowers/refs/heads/main/.opencode/INSTALL.md))
-   — the workflow block directs its skills.
-2. Clone and run:
+1. Clone and run:
 
    ```sh
    git clone https://github.com/phcngyn99/opengoal && cd opengoal
-   ./install.sh --with-flow  # @goal skill + /memo + /goals + the workflow appended to your AGENTS.md
+   ./install.sh --with-flow  # superpowers plugin + @goal skill + /memo + /goals + the workflow in your AGENTS.md
    ```
 
-3. `/reload` — the skill and commands are discovered live.
+2. `/reload` — the skill, commands and plugin are discovered live.
 
-- `install.sh` warns if it cannot detect either the plugin entry or the skills.
+- `--with-flow` installs the [obra/superpowers](https://github.com/obra/superpowers)
+  **plugin** itself via `opencode plugin add` (pinned v7.0.2) when no plugins
+  entry exists yet, then appends the goal-wired workflow to your AGENTS.md.
 - Install superpowers as a **plugin** (a `plugins` entry in `opencode.json(c)`),
   not a skills-only copy: the plugin's bootstrap hook injects the
   `using-superpowers` skill into every request — skill use encouraged every
-  turn; a skills-only copy has no hook.
+  turn; a skills-only copy has no hook. If the `opencode` CLI is missing or
+  the add fails, install.sh warns and points at the
+  [upstream install guide](https://raw.githubusercontent.com/obra/superpowers/refs/heads/main/.opencode/INSTALL.md).
 - The `@goal` skill and `/memo` + `/goals` commands are standalone and need
   nothing but OpenCode 2.2.1+.
 - The superpowers source is also vendored here as a submodule:
