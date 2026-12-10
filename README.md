@@ -9,6 +9,16 @@ Proven across 18 test runs. Verified on OpenCode 2.4.3.
   <img src="docs/goal-flow-light.png" alt="Goal-wired superpowers flow diagram">
 </picture>
 
+## At a glance
+
+| | |
+|---|---|
+| **What** | Native `/goal` wired into the superpowers workflow — self-arming, reviewer-enforced, self-archiving. 18 test runs, OpenCode 2.4.3. |
+| **Install** | `./install.sh --with-flow` (superpowers first — see below) |
+| **Arm** | `@goal <objective>` in any prompt (API path below) |
+| **Tooling** | [CodeGraph](https://github.com/colbymchenry/codegraph) for graph-speed exploration |
+| **Docs** | full map in the table below |
+
 ## Install
 
 ```sh
@@ -17,13 +27,14 @@ git clone https://github.com/phcngyn99/opengoal && cd opengoal
 # then /reload
 ```
 
-`--with-flow` requires the [obra/superpowers](https://github.com/obra/superpowers)
-plugin installed first — the workflow block directs its skills
-([OpenCode install guide](https://raw.githubusercontent.com/obra/superpowers/refs/heads/main/.opencode/INSTALL.md);
-`install.sh` warns if it cannot detect either the plugin entry or the skills).
-The `@goal` skill and `/memo` + `/goals` commands are standalone and need
-nothing but OpenCode 2.2.1+. The superpowers source is also vendored here as
-a submodule (`git submodule update --init superpowers`).
+- `--with-flow` requires the [obra/superpowers](https://github.com/obra/superpowers)
+  plugin installed first — the workflow block directs its skills
+  ([OpenCode install guide](https://raw.githubusercontent.com/obra/superpowers/refs/heads/main/.opencode/INSTALL.md)).
+- `install.sh` warns if it cannot detect either the plugin entry or the skills.
+- The `@goal` skill and `/memo` + `/goals` commands are standalone and need
+  nothing but OpenCode 2.2.1+.
+- The superpowers source is also vendored here as a submodule:
+  `git submodule update --init superpowers`.
 
 ## Arm a goal
 
@@ -32,9 +43,9 @@ opencode api post "/api/session/$OPENCODE_SESSION_ID/command" \
   --data '{"name":"goal","text":"<objective, max 4000 chars>"}'
 ```
 
-Or `@goal <objective>` anywhere in a prompt. A turn-end reviewer judges
-every turn against the objective — visible evidence only — and releases
-the session only when it is honestly met.
+- Or `@goal <objective>` anywhere in a prompt.
+- A turn-end reviewer judges every turn against the objective
+  (visible evidence only) and releases the session only when it is honestly met.
 
 ## Recommended tooling
 
