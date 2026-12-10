@@ -5,6 +5,15 @@ documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en
 versioning is semver for a docs corpus — MAJOR for flow-mechanism changes,
 MINOR for new knowledge, PATCH for fixes and presentation.
 
+## [1.5.2] - 2026-12-10
+
+### Changed
+
+- README: new "Recommended tooling" section mentioning
+  [CodeGraph](https://github.com/colbymchenry/codegraph) — pre-indexed
+  code knowledge graph MCP server for OpenCode; pairs with the goal loop
+  by cutting discovery tokens inside each turn
+
 ## [1.5.1] - 2026-12-10
 
 ### Added

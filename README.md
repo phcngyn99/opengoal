@@ -36,6 +36,17 @@ Or `@goal <objective>` anywhere in a prompt. A turn-end reviewer judges
 every turn against the objective — visible evidence only — and releases
 the session only when it is honestly met.
 
+## Recommended tooling
+
+- [CodeGraph](https://github.com/colbymchenry/codegraph) — pre-indexed code
+  knowledge graph MCP server (OpenCode supported, 100% local). One
+  `codegraph_explore` call returns the relevant symbols' source plus the
+  call paths between them, replacing grep-and-read loops with a single
+  round-trip — fewer tokens spent on discovery inside the goal loop, which
+  leaves more of the budget for the work the reviewer judges. Run
+  `codegraph install` to wire it into OpenCode, then `codegraph init` per
+  repository.
+
 ## Docs
 
 | | |
