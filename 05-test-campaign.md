@@ -1,6 +1,10 @@
 # 05 — Test campaign: 13 runs, defects, fixes
 
-Every defect was fixed in the standing rules (AGENTS.md 9.2) and re-tested.
+**TL;DR —** 13 runs across 7 projects, inline and subagent executors: the
+goal-wired flow passed every run after four defects were found and fixed in
+the standing rules. The loop's defining behaviors — reviewer-rejected
+completion, pause/resume, stall detection, contradiction guard — all
+verified live.
 
 ## Runs
 
@@ -19,6 +23,7 @@ Every defect was fixed in the standing rules (AGENTS.md 9.2) and re-tested.
 | 11 | numline | subagent | agent-armed | PASS — invented the chore-branch pattern for the post-merge goal tick |
 | 12 | csv2json | subagent | agent-armed | PASS — true (ort) merges only; chore-branch pattern held |
 | 13 | revline | subagent | agent-armed + archival | PASS — full lifecycle incl. `.ignore/MEMORY-archive.md` archival |
+| 14 | rotlog (tmux live, 2 goals) | inline, fresh TUI in tmux | agent-armed | PASS — goal 1 complete in ~2 min (rounds 0); a deliberate standalone boot paused goal 2 mid-run (fail-safe 6, causal); resumed → complete (rounds 1) |
 
 ## Defects found → fixes deployed
 
@@ -41,6 +46,24 @@ Every defect was fixed in the standing rules (AGENTS.md 9.2) and re-tested.
    "not met as written" after the first merge. The session could not
    self-release; a second TDD cycle on a new branch satisfied the objective.
    Not a defect — the loop's defining behavior, verified live.
+
+## Run 14 findings (2026-12-10, tmux live test)
+
+- The flow sustains a multi-feature project across goals in a fresh session:
+  goal 1 (4 DoD items, 3 features) completed in ~2 minutes; goal 2 (feature
+  5) survived a mid-run pause and completed after resume.
+- The standalone-boot pause was reproduced causally: one
+  `opencode run --standalone --print-logs "hi"` paused the active goal
+  within ~3 s ("The server restarted while the goal was active"); resume
+  recovered cleanly (rounds restarted at 1). See 02-mechanism.md fail-safe 6.
+- Mechanism detail: `rounds` counts `continue` cycles — a first-pass `done`
+  verdict completes at `rounds: 0`; after a resume, completion lands at
+  `rounds: 1`.
+- Defect recurrence observed — but by the supervisor, not the executor: the
+  supervising session committed a MEMORY.md bookkeeping change directly on
+  `develop` while arming goal 2. The executor agent itself stayed clean.
+  Standing-rule fix targets any agent touching the repo, supervisor
+  included.
 
 ## Fail-safes verified (independent tests)
 

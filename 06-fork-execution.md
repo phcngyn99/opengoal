@@ -1,9 +1,13 @@
 # 06 — Fork execution: sessions as workers (tested, confirmed)
 
+**TL;DR —** A session fork can carry a feature end to end: it inherits full
+conversation context, runs under its own armed goal loop, and integrates via
+git. Verified across 5 runs in 2 repos. Default stays in-session; fork only
+for high-uncertainty work.
+
 OpenCode v2.4.3 session forks (`POST /api/session/{id}/fork`) can carry a
 feature end to end — inheriting full conversation context, supervised by
-their own armed goal loop, integrating via git. Verified across 5 runs in
-2 repos after the initial proof run.
+their own armed goal loop, integrating via git.
 
 ## Why fork beats subagent for execution
 

@@ -1,12 +1,25 @@
 # 04 — The goal-wired superpowers workflow (deployed form)
 
-This is the standing orders text as deployed in the global AGENTS.md
-(section 9.2), formatted for reuse. It layers on top of the obra/superpowers
-plugin; the skills are untouched, this file directs them.
+**TL;DR —** Eight steps, one skill per step, the armed `/goal` loop as the
+exit gate. Features branch from local `develop`, verify via two review
+skills, and merge with `finishing-a-development-branch`. This file is the
+source for the deployed AGENTS.md block (`scripts/update-flow-block.sh`).
 
----
+| Step | Skill | Rule that matters |
+|---|---|---|
+| 1 | `brainstorming` | Draw out what to build; agree the design |
+| 2 | `using-git-worktrees` | Branch always from local `develop` |
+| 3 | `writing-plans` | Design doc + plan committed on the feature branch; plan must match the confirmed understanding exactly |
+| 4 | Goal wiring | `/memo` first, then arm the native goal with the FULL acceptance battery (≤4000 chars); never `clear` |
+| 5 | `executing-plans` + `test-driven-development` | One task at a time, in-session by default; fork only for risky work |
+| 6 | `requesting-code-review` + `receiving-code-review` | Dispatch with SHAs + requirements; verify before implementing; Critical blocks, Important fixed, Minors deferred |
+| 7 | The `/goal` loop | The exit gate — the reviewer checks the FULL objective; the session cannot release itself |
+| 8 | `finishing-a-development-branch` | Verify tests, merge, clean up |
 
-## The flow, with the correct skill at each step
+This layers on top of the obra/superpowers plugin; the skills are untouched,
+this file directs them.
+
+## Step details
 
 1. **`brainstorming`** — draw out what to build; agree the design.
 2. **`using-git-worktrees`** — create the isolated worktree and feature
@@ -71,6 +84,16 @@ plugin; the skills are untouched, this file directs them.
   `develop`. Every merge (including chore merges) follows the sync rule.
 - The only permitted direct `develop` commits: initial scaffolding for a
   brand-new repo, and the merge itself.
+
+## Goal survival rules (discovered 2026-12-10)
+
+- Never run a second opencode server while any session goal is active —
+  `opencode run --standalone` (the superpowers INSTALL.md troubleshooting
+  command), any diagnostic boot — pauses that goal via the boot-mismatch
+  fail-safe with a misleading "server restarted" reason (02-mechanism.md,
+  fail-safe 6, proven causally).
+- After any real server restart or goal pause, check the kv store and
+  resume understood pauses; a resumed goal restarts its round counter.
 
 ## Goal housekeeping (at goal completion + merge)
 
