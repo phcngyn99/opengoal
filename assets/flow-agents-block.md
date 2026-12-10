@@ -3,8 +3,10 @@
 
 **TL;DR —** Eight steps, one skill per step, the armed `/goal` loop as the
 exit gate. Features branch from local `develop`, verify via two review
-skills, and merge with `finishing-a-development-branch`. This file is the
-source for the deployed AGENTS.md block (`scripts/update-flow-block.sh`).
+skills, and merge with `finishing-a-development-branch`. This is the
+standing orders text as deployed in the global AGENTS.md (section 9.2),
+formatted for reuse and regenerated into `assets/flow-agents-block.md` by
+`scripts/update-flow-block.sh`.
 
 | Step | Skill | Rule that matters |
 |---|---|---|

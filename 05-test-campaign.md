@@ -1,8 +1,9 @@
-# 05 — Test campaign: 13 runs, defects, fixes
+# 05 — Test campaign: 14 runs, defects, fixes
 
-**TL;DR —** 13 runs across 7 projects, inline and subagent executors: the
-goal-wired flow passed every run after four defects were found and fixed in
-the standing rules. The loop's defining behaviors — reviewer-rejected
+**TL;DR —** 14 runs across 12 projects, inline and subagent executors: the
+goal-wired flow passed every run after three defects were found and fixed in
+the standing rules, and a fourth run-10 finding confirmed the loop's
+defining behavior. The loop's behaviors — reviewer-rejected
 completion, pause/resume, stall detection, contradiction guard — all
 verified live.
 

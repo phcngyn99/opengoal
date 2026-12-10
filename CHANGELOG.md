@@ -27,6 +27,11 @@ MINOR for new knowledge, PATCH for fixes and presentation.
 - Run 14 recorded in 05-test-campaign.md: the tmux live test (two goals,
   five features, pause reproduction + recovery, rounds-semantics detail,
   and a supervisor-side bookkeeping-commit recurrence).
+- 03-invocation.md: `opencode api post` does not support curl-style
+  `--data @file` (HTTP 400 "Expected a valid JSON body") — pass the body
+  inline via `"$(cat file)"`.
+- 02-mechanism.md: the rounds counter counts `continue` cycles — a
+  first-pass `done` verdict completes at `rounds: 0` (observed live).
 
 ## [1.6.0] - 2026-12-10
 
