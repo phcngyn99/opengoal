@@ -45,34 +45,36 @@ fi
 # policy as the missing-CLI case.
 if [[ $WITH_FLOW -eq 1 ]]; then
   SP_SPEC="superpowers@git+https://github.com/obra/superpowers.git#v7.0.2"
-  SP_GUIDE="https://raw.githubusercontent.com/obra/superpowers/refs/heads/main/.opencode/INSTALL.md"
-  sp_configured=0
-  for cfg in "$DEST_BASE/opencode.jsonc" "$DEST_BASE/opencode.json"; do
-    if grep -qs "superpowers" "$cfg"; then sp_configured=1; fi
-  done
-  if [[ $sp_configured -eq 1 ]]; then
-    echo "superpowers: already configured (plugins entry found)"
-  elif [[ -n "${OPENGOAL_CONFIG_DIR:-}" ]]; then
+  SP_GUIDE="https://raw.githubusercontent.com/obra/superpowers/refs/tags/v7.0.2/.opencode/INSTALL.md"
+  if [[ -n "${OPENGOAL_CONFIG_DIR:-}" ]]; then
     echo "SKIP: superpowers plugin install (OPENGOAL_CONFIG_DIR sandboxed install)"
-  elif ! command -v opencode >/dev/null 2>&1; then
-    echo "WARN: opencode CLI not found — cannot install the superpowers plugin."
-    echo "      Install it first: $SP_GUIDE"
-  elif opencode plugin add "$SP_SPEC"; then
-    echo "installed: superpowers plugin ($SP_SPEC)"
-    sp_skills=0
-    for s in brainstorming using-git-worktrees writing-plans executing-plans \
-             test-driven-development requesting-code-review receiving-code-review \
-             finishing-a-development-branch; do
-      [[ -d "$DEST_BASE/skills/$s" ]] && sp_skills=1
-    done
-    if [[ $sp_skills -eq 1 ]]; then
-      echo "NOTE: superpowers-named skills also exist in $DEST_BASE/skills —"
-      echo "      OpenCode dedupes skill ids and those local copies win; the"
-      echo "      plugin's bootstrap hook still loads. Nothing was removed."
-    fi
   else
-    echo "WARN: 'opencode plugin add' failed — install the superpowers plugin manually:"
-    echo "      $SP_GUIDE"
+    sp_cfg=""
+    for cfg in "$DEST_BASE/opencode.jsonc" "$DEST_BASE/opencode.json"; do
+      if grep -qs "superpowers@" "$cfg"; then sp_cfg="$cfg"; fi
+    done
+    if [[ -n "$sp_cfg" ]]; then
+      echo "superpowers: already configured (plugins entry found in $sp_cfg)"
+    elif ! command -v opencode >/dev/null 2>&1; then
+      echo "WARN: opencode CLI not found — cannot install the superpowers plugin."
+      echo "      Install it first: $SP_GUIDE"
+    elif opencode plugin add "$SP_SPEC"; then
+      echo "installed: superpowers plugin ($SP_SPEC)"
+      sp_skills=0
+      for s in brainstorming using-git-worktrees writing-plans executing-plans \
+               test-driven-development requesting-code-review receiving-code-review \
+               finishing-a-development-branch; do
+        [[ -d "$DEST_BASE/skills/$s" ]] && sp_skills=1
+      done
+      if [[ $sp_skills -eq 1 ]]; then
+        echo "NOTE: superpowers-named skills also exist in $DEST_BASE/skills —"
+        echo "      OpenCode dedupes skill ids and those local copies win; the"
+        echo "      plugin's bootstrap hook still loads. Nothing was removed."
+      fi
+    else
+      echo "WARN: 'opencode plugin add' failed — install the superpowers plugin manually:"
+      echo "      $SP_GUIDE"
+    fi
   fi
 fi
 
