@@ -34,6 +34,10 @@ Proven across 18 test runs. Verified on OpenCode 2.4.3.
 3. `/reload` — the skill and commands are discovered live.
 
 - `install.sh` warns if it cannot detect either the plugin entry or the skills.
+- Install superpowers as a **plugin** (a `plugins` entry in `opencode.json(c)`),
+  not a skills-only copy: the plugin's bootstrap hook injects the
+  `using-superpowers` skill into every request — skill use encouraged every
+  turn; a skills-only copy has no hook.
 - The `@goal` skill and `/memo` + `/goals` commands are standalone and need
   nothing but OpenCode 2.2.1+.
 - The superpowers source is also vendored here as a submodule:

@@ -13,6 +13,10 @@ MINOR for new knowledge, PATCH for fixes and presentation.
   [CodeGraph](https://github.com/colbymchenry/codegraph) — pre-indexed
   code knowledge graph MCP server for OpenCode; pairs with the goal loop
   by cutting discovery tokens inside each turn
+- README: Install now states superpowers must be installed as a plugin
+  (not a skills-only copy) — the plugin's bootstrap hook injects the
+  `using-superpowers` skill into every request, so skill use is
+  encouraged every turn; a skills-only copy has no hook
 
 ## [1.5.1] - 2026-12-10
 
