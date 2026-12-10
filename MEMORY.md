@@ -10,3 +10,5 @@
   `--force` on a configured machine prints `superpowers: already
   configured`; and `./scripts/ci-checks.sh` is all green including the new
   `--with-flow` smoke.
+  - VERIFIED 2026-12-10 — all three commands run green in
+    `.worktrees/superpowers-plugin-install` on `feature/superpowers-plugin-install`.
