@@ -36,3 +36,15 @@ per-request-id dedupe, --notify-cmd via sh -c). Released as v1.5.0.
   3. ✅ CI green: `./scripts/ci-checks.sh` → `ci-checks: all green` (22/22 PASS)
   4. ✅ Committed on `feature/readme-10s` (`git log --oneline -1` shows the docs commit)
   Beyond this goal: push/merge handled by finishing-a-development-branch.
+
+- 2026-12-10 (goal — superpowers-plugin-install):
+  `install.sh --with-flow` installs obra/superpowers itself via
+  `opencode plugin add` (pinned v7.0.2) when no plugins entry exists;
+  sandboxed installs skip; failure falls back to warn+guide.
+  1. ✅ TDD order held: `--with-flow` smoke committed red (`56bf4e6`) before the install.sh change (`ac80742`); follow-up stub smokes red (`1fb0994`) before the detection fix (`f039df7`)
+  2. ✅ `./scripts/ci-checks.sh` → `ci-checks: all green` (27 PASS incl. `install --with-flow smoke (temp dir)` + plugin-add success/fallback/detection-precision stub smokes)
+  3. ✅ `OPENGOAL_CONFIG_DIR=$(mktemp -d) ./install.sh --with-flow` prints `SKIP: superpowers plugin install (OPENGOAL_CONFIG_DIR sandboxed install)`, temp AGENTS.md markers BEGIN=1 END=1, no `plugin add`
+  4. ✅ Live rerun (`./install.sh --with-flow --force`) prints `superpowers: already configured (plugins entry found in ...)` + `install: OK`
+  5. ✅ README two-step install (plugin-not-skills-copy bullet kept, upstream guide demoted to fallback); CHANGELOG 1.6.0; tag `v1.5.2` created at `ec65a9f`
+  6. ✅ Two review rounds, both "Ready to merge: Yes"; Important findings fixed (stub smokes for the plugin-add path, entry-level detection `superpowers@` + echoed file, sandbox guard first); Minor #9 (loop break) rejected as churn
+  Merged to `develop` at `c9b2dfc`; housekeeping in the chore merge.
