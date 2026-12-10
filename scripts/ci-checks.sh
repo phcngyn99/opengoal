@@ -104,6 +104,7 @@ chmod +x "$S3/opencode"
 mkdir -p "$T3/.config/opencode/skills/brainstorming"
 if PATH="$S3:$PATH" HOME="$T3" ./install.sh --with-flow >"$T3/out.log" 2>&1 \
    && grep -q "installed: superpowers plugin" "$T3/out.log" \
+   && grep -qF 'superpowers@git+https://github.com/obra/superpowers.git#v7.0.2' "$T3/out.log" \
    && grep -q "NOTE: superpowers-named skills" "$T3/out.log" \
    && ! grep -q "already configured" "$T3/out.log"; then
   echo "PASS  plugin-add success smoke (stub)"

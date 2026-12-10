@@ -49,23 +49,28 @@
 | 7 | Old warn+link block becomes the failure path | Delete it | Still the right guidance when the CLI is missing or the add fails. The block structure and warn-never-aborts semantics were kept; the two WARN message texts were rewritten (the old text referenced the removed `$missing` variable and the old detection wording) — not verbatim. |
 | 8 | Add a `--with-flow` CI smoke | Rely on bash -n/shellcheck only | Directly exercises the new decision logic; network-free thanks to decision #5 |
 | 9 | Version 1.6.0 | PATCH | MINOR: new installer capability, not a flow-mechanism change (per the corpus semver note in CHANGELOG.md) |
-| 10 | Detection tightened post-review: grep `superpowers@` (not bare `superpowers`), sandbox guard checked first, matched config file echoed | Keep bare-substring detection | A comment-only "superpowers" mention in a config previously produced a false "already configured" — before the change that merely suppressed a warning, now it silently defeats the feature while claiming success. `superpowers@` matches every entry form `plugin add` writes without adding a dependency; the echoed file path makes any residual false positive diagnosable. |
+| 10 | Detection tightened post-review: grep `superpowers@` (not bare `superpowers`), sandbox guard checked first, matched config file echoed | Keep bare-substring detection | A comment-only "superpowers" mention in a config previously produced a false "already configured" — before the change that merely suppressed a warning, now it silently defeats the feature while claiming success. `superpowers@` matches every entry form `plugin add` writes without adding a dependency; the echoed file path makes any residual false positive diagnosable. Residual false negative, accepted: a hand-written plugins entry without `superpowers@` (e.g. a local path) goes undetected and a redundant `plugin add` may run — non-destructive, since install.sh never edits the config itself; worst case is a duplicate entry. |
 
 ## Final design
 
-### `install.sh` (under `--with-flow` only) — four-way decision
+### `install.sh` (under `--with-flow` only) — decision order (as implemented; see decision #10)
 
-1. **Already configured** (grep finds `superpowers` in `$DEST_BASE/opencode.jsonc`
-   or `.json`) → print `superpowers: already configured (plugins entry found)`.
-2. **`OPENGOAL_CONFIG_DIR` set** → print
+1. **`OPENGOAL_CONFIG_DIR` set** → print
    `SKIP: superpowers plugin install (OPENGOAL_CONFIG_DIR sandboxed install)`.
-3. **`opencode` CLI missing** → WARN + upstream guide link (existing text).
+   Checked first so sandboxed runs are deterministic regardless of config
+   state.
+2. **Already configured** (grep finds a plausible plugins entry —
+   `superpowers@` — in `$DEST_BASE/opencode.jsonc` or `.json`) → print
+   `superpowers: already configured (plugins entry found in <file>)`,
+   naming the matched file.
+3. **`opencode` CLI missing** → WARN + the tag-pinned upstream guide link.
 4. **Otherwise** → `opencode plugin add "$SP_SPEC"`:
-   - success → confirmation; then if any of the eight flow-skill names exist
-     as directories in `$DEST_BASE/skills/`, print the informational
-     coexistence note;
-   - failure → the existing missing-skills warning + upstream link (the old
-     block, kept as the fallback).
+   - success → `installed: superpowers plugin ($SP_SPEC)`; then if any of
+     the eight flow-skill names exist as directories in
+     `$DEST_BASE/skills/`, print the informational coexistence note;
+   - failure → WARN + upstream link (the failure path; its message text was
+     rewritten from the pre-feature block, which referenced the removed
+     `$missing` variable — see decision #7).
 
 `SP_SPEC="superpowers@git+https://github.com/obra/superpowers.git#v7.0.2"`.
 The warn-never-aborts policy is unchanged; only missing assets set `rc=1`.
@@ -95,6 +100,6 @@ and no `plugin add` attempt. Network-free by decision #5.
 | Plugin entry already present | `already configured`, skip | 0 |
 | `OPENGOAL_CONFIG_DIR` set | `SKIP (sandboxed)`, no network | 0 |
 | `opencode` CLI missing | WARN + upstream link | unchanged |
-| `plugin add` fails | WARN (existing missing-skills message) + link | unchanged |
+| `plugin add` fails | WARN + upstream link (message text rewritten — decision #7) | unchanged |
 | Success + skills-only copies exist | INFO note: dedupe, local copies win, hook loads | 0 |
 | Success, clean | confirmation | 0 |
