@@ -14,22 +14,25 @@ Proven across 18 test runs. Verified on OpenCode 2.4.3.
 | | |
 |---|---|
 | **What** | Native `/goal` wired into the superpowers workflow — self-arming, reviewer-enforced, self-archiving. 18 test runs, OpenCode 2.4.3. |
-| **Install** | `./install.sh --with-flow` (superpowers first — see below) |
+| **Install** | 3 steps below (superpowers first) |
 | **Arm** | `@goal <objective>` in any prompt (API path below) |
 | **Tooling** | [CodeGraph](https://github.com/colbymchenry/codegraph) for graph-speed exploration |
 | **Docs** | full map in the table below |
 
 ## Install
 
-```sh
-git clone https://github.com/phcngyn99/opengoal && cd opengoal
-./install.sh --with-flow  # @goal skill + /memo + /goals + the workflow appended to your AGENTS.md
-# then /reload
-```
+1. Install the [obra/superpowers](https://github.com/obra/superpowers) plugin
+   first ([OpenCode install guide](https://raw.githubusercontent.com/obra/superpowers/refs/heads/main/.opencode/INSTALL.md))
+   — the workflow block directs its skills.
+2. Clone and run:
 
-- `--with-flow` requires the [obra/superpowers](https://github.com/obra/superpowers)
-  plugin installed first — the workflow block directs its skills
-  ([OpenCode install guide](https://raw.githubusercontent.com/obra/superpowers/refs/heads/main/.opencode/INSTALL.md)).
+   ```sh
+   git clone https://github.com/phcngyn99/opengoal && cd opengoal
+   ./install.sh --with-flow  # @goal skill + /memo + /goals + the workflow appended to your AGENTS.md
+   ```
+
+3. `/reload` — the skill and commands are discovered live.
+
 - `install.sh` warns if it cannot detect either the plugin entry or the skills.
 - The `@goal` skill and `/memo` + `/goals` commands are standalone and need
   nothing but OpenCode 2.2.1+.
@@ -49,14 +52,11 @@ opencode api post "/api/session/$OPENCODE_SESSION_ID/command" \
 
 ## Recommended tooling
 
-- [CodeGraph](https://github.com/colbymchenry/codegraph) — pre-indexed code
-  knowledge graph MCP server (OpenCode supported, 100% local). One
-  `codegraph_explore` call returns the relevant symbols' source plus the
-  call paths between them, replacing grep-and-read loops with a single
-  round-trip — fewer tokens spent on discovery inside the goal loop, which
-  leaves more of the budget for the work the reviewer judges. Run
-  `codegraph install` to wire it into OpenCode, then `codegraph init` per
-  repository.
+| [CodeGraph](https://github.com/colbymchenry/codegraph) | |
+|---|---|
+| **What** | pre-indexed code knowledge graph MCP server — OpenCode supported, 100% local |
+| **Why** | one `codegraph_explore` call returns symbols + call paths, replacing grep-and-read loops — fewer discovery tokens inside the goal loop |
+| **Setup** | `codegraph install` once (wires OpenCode), then `codegraph init` per repository |
 
 ## Docs
 
