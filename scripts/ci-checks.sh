@@ -79,5 +79,19 @@ else
 fi
 rm -rf "$T"
 
+# 8. --with-flow smoke: flow block lands; plugin add skipped in sandbox
+T2="$(mktemp -d)"
+if OPENGOAL_CONFIG_DIR="$T2" ./install.sh --with-flow >"$T2/out.log" 2>&1 \
+   && grep -q "opengoal:flow BEGIN" "$T2/AGENTS.md" \
+   && grep -q "opengoal:flow END" "$T2/AGENTS.md" \
+   && [[ "$(grep -c 'opengoal:flow BEGIN' "$T2/AGENTS.md")" -eq 1 ]] \
+   && grep -q "SKIP: superpowers plugin install" "$T2/out.log" \
+   && ! grep -q "plugin add" "$T2/out.log"; then
+  echo "PASS  install --with-flow smoke (temp dir)"
+else
+  echo "FAIL  install --with-flow smoke (temp dir)"; rc=1
+fi
+rm -rf "$T2"
+
 if [[ $rc -eq 0 ]]; then echo "ci-checks: all green"; else echo "ci-checks: FAILURES above"; fi
 exit $rc
