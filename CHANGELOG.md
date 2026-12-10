@@ -5,6 +5,22 @@ documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en
 versioning is semver for a docs corpus — MAJOR for flow-mechanism changes,
 MINOR for new knowledge, PATCH for fixes and presentation.
 
+## [1.5.1] - 2026-12-10
+
+### Added
+
+- `install.sh --with-flow` warns when obra/superpowers is not detected —
+  no plugin entry in `opencode.json*` and any of the eight flow skills
+  missing from the config's `skills/` dir — pointing at the upstream
+  OpenCode install guide; warning only, the install never aborts. The
+  `@goal` skill and `/memo` + `/goals` commands remain superpowers-free.
+- obra/superpowers vendored as a `superpowers/` submodule (pinned v7.0.2)
+
+### Changed
+
+- README: documents the superpowers prerequisite for `--with-flow` and the
+  submodule
+
 ## [1.5.0] - 2026-12-09
 
 ### Added

@@ -35,6 +35,33 @@ if command -v opencode >/dev/null 2>&1; then
   esac
 fi
 
+# The --with-flow block directs obra/superpowers skills by name. Superpowers
+# installs either as an OpenCode plugin (a "plugins" entry mentioning
+# superpowers in opencode.json/opencode.jsonc) or, on older setups, as skills
+# copied into the config's skills/ directory. Detect either signal; if
+# neither, warn with the upstream install guide. A warning never aborts the
+# install — same policy as the missing-CLI case above.
+if [[ $WITH_FLOW -eq 1 ]]; then
+  sp_configured=0
+  for cfg in "$DEST_BASE/opencode.jsonc" "$DEST_BASE/opencode.json"; do
+    if grep -qs "superpowers" "$cfg"; then sp_configured=1; fi
+  done
+  if [[ $sp_configured -eq 0 ]]; then
+    missing=""
+    for s in brainstorming using-git-worktrees writing-plans executing-plans \
+             test-driven-development requesting-code-review receiving-code-review \
+             finishing-a-development-branch; do
+      [[ -d "$DEST_BASE/skills/$s" ]] || missing="$missing $s"
+    done
+    if [[ -n "$missing" ]]; then
+      echo "WARN: obra/superpowers not detected (no plugin entry in opencode.json*;" \
+        "missing flow skills in $DEST_BASE/skills:$missing)"
+      echo "      The --with-flow block directs superpowers skills; install it first:"
+      echo "      https://raw.githubusercontent.com/obra/superpowers/refs/heads/main/.opencode/INSTALL.md"
+    fi
+  fi
+fi
+
 rc=0
 for pair in "${PAIRS[@]}"; do
   src="${pair%%|*}"; rel="${pair##*|}"

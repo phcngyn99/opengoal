@@ -17,6 +17,14 @@ git clone https://github.com/phcngyn99/opengoal && cd opengoal
 # then /reload
 ```
 
+`--with-flow` requires the [obra/superpowers](https://github.com/obra/superpowers)
+plugin installed first — the workflow block directs its skills
+([OpenCode install guide](https://raw.githubusercontent.com/obra/superpowers/refs/heads/main/.opencode/INSTALL.md);
+`install.sh` warns if it cannot detect either the plugin entry or the skills).
+The `@goal` skill and `/memo` + `/goals` commands are standalone and need
+nothing but OpenCode 2.2.1+. The superpowers source is also vendored here as
+a submodule (`git submodule update --init superpowers`).
+
 ## Arm a goal
 
 ```sh
