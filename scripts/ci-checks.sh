@@ -60,7 +60,7 @@ done < <(grep -oE '(src|srcset)="docs/[^"]+"' README.md | sed -E 's/.*="(docs\/[
 [[ $BROKEN -eq 0 ]] && echo "PASS  README image links resolve"
 
 # 6. assets exist
-for a in assets/goal-SKILL.md assets/memo-command.md assets/goals-command.md; do
+for a in assets/goal-SKILL.md assets/memo-command.md assets/goals-command.md assets/flow-remind-SKILL.md; do
   if [[ -f "$a" ]]; then
     echo "PASS  asset $a present"
   else
@@ -148,6 +148,21 @@ else
   echo "FAIL  detection precision smoke (stub)"; rc=1
 fi
 rm -rf "$T5" "$S5"
+
+# 12. flow-remind card: regeneration idempotent + anchored to 04
+h1=$(cksum assets/flow-remind-SKILL.md 2>/dev/null | cut -d' ' -f1)
+./scripts/update-flow-remind.sh >/dev/null 2>&1
+h2=$(cksum assets/flow-remind-SKILL.md 2>/dev/null | cut -d' ' -f1)
+if [[ -n "$h1" && "$h1" = "$h2" ]] \
+   && grep -q "brainstorming" assets/flow-remind-SKILL.md \
+   && grep -q "test-driven-development" assets/flow-remind-SKILL.md \
+   && grep -q "finishing-a-development-branch" assets/flow-remind-SKILL.md \
+   && grep -q "Goal survival rules" assets/flow-remind-SKILL.md \
+   && grep -q "02-mechanism.md" assets/flow-remind-SKILL.md; then
+  echo "PASS  flow-remind card regeneration + anchors"
+else
+  echo "FAIL  flow-remind card regeneration + anchors"; rc=1
+fi
 
 if [[ $rc -eq 0 ]]; then echo "ci-checks: all green"; else echo "ci-checks: FAILURES above"; fi
 exit $rc
