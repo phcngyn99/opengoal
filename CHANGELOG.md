@@ -22,6 +22,10 @@ MINOR for new knowledge, PATCH for fixes and presentation.
 - `ci-checks.sh`: asset-present check extended; new regeneration-
   idempotency + content-anchor check (anchors include `MEMORY-archive`);
   the install smoke also diffs the installed super-flow pair.
+- Invocation contract in the card (user request): explicit invocation
+  binds the agent to the FULL flow — state the current step, execute every
+  remaining step without skipping, wire the goal before building if none
+  is armed, re-verify at step boundaries. CI anchors `Invocation contract`.
 
 ## [1.7.0] - 2026-12-10
 

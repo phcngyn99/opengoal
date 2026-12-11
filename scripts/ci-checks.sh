@@ -160,6 +160,7 @@ if ./scripts/update-super-flow.sh >/dev/null 2>&1 \
    && grep -q "finishing-a-development-branch" assets/super-flow-SKILL.md \
    && grep -q "Goal survival rules" assets/super-flow-SKILL.md \
    && grep -q "MEMORY-archive" assets/super-flow-SKILL.md \
+   && grep -q "Invocation contract" assets/super-flow-SKILL.md \
    && grep -q "02-mechanism.md" assets/super-flow-SKILL.md; then
   echo "PASS  super-flow card regeneration + anchors"
 else
