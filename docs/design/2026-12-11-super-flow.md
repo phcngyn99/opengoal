@@ -24,6 +24,7 @@
 | 4 | Install via `install.sh` PAIRS, like goal/memo/goals | Separate installer | One-command teammate setup already exists |
 | 5 | CI: asset-present + regeneration-idempotency + anchor checks | Nothing beyond shellcheck | The card must never silently drift from 04; the checks are the test |
 | 6 | The card deliberately includes BOTH the survival rules AND the goal housekeeping sections (post-review) | Survival rules only (original design) | Housekeeping (archive bullets, plan-doc moves at merge) is exactly what a long session forgets; the generator's range ends are exact headings (`## Goal housekeeping`, `## Reply style`), the empty-extraction guard fails loudly on structure changes, and CI anchors `MEMORY-archive` so content truncation is caught |
+| 7 | Invocation contract (user request, 2026-12-11): explicit invocation binds the agent to the FULL flow — state the current step, execute every remaining step, wire the goal before building if none is armed, re-verify at step boundaries | Reminder stays a passive recap | The card's whole purpose is anti-drift; a recap can still be ignored, a contract cannot. Static wrapper text (not extracted from 04) because it is skill semantics, not flow content; CI anchors `Invocation contract` |
 
 ## Final design
 

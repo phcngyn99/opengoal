@@ -1,6 +1,6 @@
 ---
 name: super-flow
-description: Use when the user asks for a workflow reminder, when a goal is active and the session appears to have drifted from the flow, or before resuming a paused goal. Restates the goal-wired flow compactly — the eight steps, their skills, and the survival rules.
+description: Use when the user asks for a workflow reminder, when a goal is active and the session appears to have drifted from the flow, or before resuming a paused goal. Restates the goal-wired flow compactly — the eight steps, their skills, and the survival rules. Invocation binds the agent to the FULL flow.
 metadata: {}
 ---
 
@@ -9,6 +9,19 @@ metadata: {}
 A reminder card. The docs (01-06) are the authority; this file is
 regenerated from 04-flow-wiring.md by scripts/update-super-flow.sh —
 do not hand-edit.
+
+## Invocation contract
+
+When the user explicitly invokes this skill, the reminder is a commitment,
+not a recap. The agent MUST:
+
+1. State which of the eight steps the current work is at.
+2. Execute the FULL flow from that point onward — no step skipped, merged,
+   or improvised, regardless of how small the task appears.
+3. If work is starting without an armed goal, wire it at step 4 (memo +
+   arm with the full acceptance battery) before building anything.
+4. Re-verify at every step boundary until the goal loop releases the
+   session.
 
 ## The eight steps
 
