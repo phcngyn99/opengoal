@@ -1,13 +1,13 @@
 ---
-name: flow-remind
+name: super-flow
 description: Use when the user asks for a workflow reminder, when a goal is active and the session appears to have drifted from the flow, or before resuming a paused goal. Restates the goal-wired flow compactly — the eight steps, their skills, and the survival rules.
 metadata: {}
 ---
 
-# flow-remind — the goal-wired flow, on one card
+# super-flow — the goal-wired flow, on one card
 
 A reminder card. The docs (01-06) are the authority; this file is
-regenerated from 04-flow-wiring.md by scripts/update-flow-remind.sh —
+regenerated from 04-flow-wiring.md by scripts/update-super-flow.sh —
 do not hand-edit.
 
 ## The eight steps
@@ -22,8 +22,6 @@ do not hand-edit.
 | 6 | `requesting-code-review` + `receiving-code-review` | Dispatch with SHAs + requirements; verify before implementing; Critical blocks, Important fixed, Minors deferred |
 | 7 | The `/goal` loop | The exit gate — the reviewer checks the FULL objective; the session cannot release itself |
 | 8 | `finishing-a-development-branch` | Verify tests, merge, clean up |
-
-## Survival rules
 
 ## Goal survival rules (discovered 2026-12-10)
 
@@ -46,6 +44,7 @@ do not hand-edit.
 - The design doc stays in `docs/design/` as the permanent decision record
   (it functions as a per-feature ADR; date-stamped so it never masquerades
   as current truth).
+
 ## When a goal dies
 
 A healthy goal only ends by fail-safe: six are documented in

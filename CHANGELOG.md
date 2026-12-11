@@ -9,17 +9,19 @@ MINOR for new knowledge, PATCH for fixes and presentation.
 
 ### Added
 
-- `flow-remind` skill — a compact workflow reminder card: the eight flow
+- `super-flow` skill — a compact workflow reminder card: the eight flow
   steps with their skills, the goal survival rules, and the fail-safe
   pointer to `02-mechanism.md`. Installed like the other assets
-  (`skills/flow-remind/SKILL.md`). Invoke when a long session drifts from
+  (`skills/super-flow/SKILL.md`). Invoke when a long session drifts from
   the flow or before resuming a paused goal.
-- `scripts/update-flow-remind.sh` — regenerates the card from
-  `04-flow-wiring.md` (steps table + survival rules), idempotent and
-  byte-stable, so the card can never drift from the docs or hallucinate a
-  step.
+- `scripts/update-super-flow.sh` — regenerates the card from
+  `04-flow-wiring.md` (steps table + survival rules + goal housekeeping),
+  idempotent and byte-stable, with exact-heading range ends and an
+  empty-extraction guard, so the card can never drift from the docs or
+  hallucinate a step.
 - `ci-checks.sh`: asset-present check extended; new regeneration-
-  idempotency + content-anchor check for the card.
+  idempotency + content-anchor check (anchors include `MEMORY-archive`);
+  the install smoke also diffs the installed super-flow pair.
 
 ## [1.7.0] - 2026-12-10
 

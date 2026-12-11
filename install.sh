@@ -3,6 +3,7 @@
 # Usage: install.sh [--force]
 #   Copies assets/goal-SKILL.md   -> ~/.config/opencode/skills/goal/SKILL.md
 #          assets/memo-command.md -> ~/.config/opencode/commands/memo.md
+#          assets/super-flow-SKILL.md -> ~/.config/opencode/skills/super-flow/SKILL.md
 #   Existing files are backed up to <name>.bak-<epoch> then overwritten.
 #   Without --force, an existing target aborts with exit 1.
 set -euo pipefail
@@ -22,7 +23,7 @@ declare -a PAIRS=(
   "assets/goal-SKILL.md|skills/goal/SKILL.md"
   "assets/memo-command.md|commands/memo.md"
   "assets/goals-command.md|commands/goals.md"
-  "assets/flow-remind-SKILL.md|skills/flow-remind/SKILL.md"
+  "assets/super-flow-SKILL.md|skills/super-flow/SKILL.md"
 )
 
 if ! command -v opencode >/dev/null 2>&1; then

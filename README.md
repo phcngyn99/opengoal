@@ -41,10 +41,10 @@ Proven across 19 test runs. Verified on OpenCode 2.4.3.
   [upstream install guide](https://raw.githubusercontent.com/obra/superpowers/refs/heads/main/.opencode/INSTALL.md).
 - The `@goal` skill and `/memo` + `/goals` commands are standalone and need
   nothing but OpenCode 2.2.1+.
-- `flow-remind` — a compact workflow reminder card, installed to
-  `~/.config/opencode/skills/flow-remind/`. Invoke it when a long session
+- `super-flow` — a compact workflow reminder card, installed to
+  `~/.config/opencode/skills/super-flow/`. Invoke it when a long session
   drifts from the flow or before resuming a paused goal. It is regenerated
-  from `04-flow-wiring.md` by `scripts/update-flow-remind.sh` — never
+  from `04-flow-wiring.md` by `scripts/update-super-flow.sh` — never
   hand-edited, so it cannot drift from the docs.
 - The superpowers source is also vendored here as a submodule:
   `git submodule update --init superpowers`.

@@ -1,32 +1,40 @@
 #!/usr/bin/env bash
-# update-flow-remind.sh — regenerate assets/flow-remind-SKILL.md from
-# 04-flow-wiring.md: the steps table + the Goal survival rules section,
-# wrapped in skill frontmatter with a fail-safe pointer. Idempotent:
-# running it twice produces a byte-identical file.
+# update-super-flow.sh — regenerate assets/super-flow-SKILL.md from
+# 04-flow-wiring.md: the steps table, the Goal survival rules section, and
+# the Goal housekeeping section, wrapped in skill frontmatter with a
+# fail-safe pointer. Idempotent: running it twice produces a byte-identical
+# file. Range ends are exact headings — if the 04 structure changes, the
+# empty-extraction guard fails loudly instead of producing a truncated card.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 SRC="04-flow-wiring.md"
-DST="assets/flow-remind-SKILL.md"
+DST="assets/super-flow-SKILL.md"
 
 [[ -f "$SRC" ]] || { echo "missing $SRC" >&2; exit 1; }
 mkdir -p assets
 
 steps="$(sed -n '/^| Step |/,/^$/p' "$SRC" | sed '$d')"
-survival="$(sed -n '/^## Goal survival rules/,/^## [^G]/p' "$SRC" | sed '$d')"
+survival="$(sed -n '/^## Goal survival rules/,/^## Goal housekeeping/p' "$SRC" | sed '$d')"
+housekeeping="$(sed -n '/^## Goal housekeeping/,/^## Reply style/p' "$SRC" | sed '$d')"
+
+if [[ -z "$steps" || -z "$survival" || -z "$housekeeping" ]]; then
+  echo "extraction empty — 04-flow-wiring.md structure changed?" >&2
+  exit 1
+fi
 
 {
   cat <<'HEAD'
 ---
-name: flow-remind
+name: super-flow
 description: Use when the user asks for a workflow reminder, when a goal is active and the session appears to have drifted from the flow, or before resuming a paused goal. Restates the goal-wired flow compactly — the eight steps, their skills, and the survival rules.
 metadata: {}
 ---
 
-# flow-remind — the goal-wired flow, on one card
+# super-flow — the goal-wired flow, on one card
 
 A reminder card. The docs (01-06) are the authority; this file is
-regenerated from 04-flow-wiring.md by scripts/update-flow-remind.sh —
+regenerated from 04-flow-wiring.md by scripts/update-super-flow.sh —
 do not hand-edit.
 
 ## The eight steps
@@ -35,11 +43,11 @@ HEAD
   printf '%s\n' "$steps"
   cat <<'MID'
 
-## Survival rules
-
 MID
   printf '%s\n' "$survival"
+  printf '\n%s\n' "$housekeeping"
   cat <<'TAIL'
+
 ## When a goal dies
 
 A healthy goal only ends by fail-safe: six are documented in
