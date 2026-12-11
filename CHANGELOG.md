@@ -5,6 +5,24 @@ documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en
 versioning is semver for a docs corpus — MAJOR for flow-mechanism changes,
 MINOR for new knowledge, PATCH for fixes and presentation.
 
+## [1.8.0] - 2026-12-11
+
+### Added
+
+- `super-flow` skill — a compact workflow reminder card: the eight flow
+  steps with their skills, the goal survival rules, and the fail-safe
+  pointer to `02-mechanism.md`. Installed like the other assets
+  (`skills/super-flow/SKILL.md`). Invoke when a long session drifts from
+  the flow or before resuming a paused goal.
+- `scripts/update-super-flow.sh` — regenerates the card from
+  `04-flow-wiring.md` (steps table + survival rules + goal housekeeping),
+  idempotent and byte-stable, with exact-heading range ends and an
+  empty-extraction guard, so the card can never drift from the docs or
+  hallucinate a step.
+- `ci-checks.sh`: asset-present check extended; new regeneration-
+  idempotency + content-anchor check (anchors include `MEMORY-archive`);
+  the install smoke also diffs the installed super-flow pair.
+
 ## [1.7.0] - 2026-12-10
 
 ### Added

@@ -60,7 +60,7 @@ done < <(grep -oE '(src|srcset)="docs/[^"]+"' README.md | sed -E 's/.*="(docs\/[
 [[ $BROKEN -eq 0 ]] && echo "PASS  README image links resolve"
 
 # 6. assets exist
-for a in assets/goal-SKILL.md assets/memo-command.md assets/goals-command.md; do
+for a in assets/goal-SKILL.md assets/memo-command.md assets/goals-command.md assets/super-flow-SKILL.md; do
   if [[ -f "$a" ]]; then
     echo "PASS  asset $a present"
   else
@@ -72,7 +72,8 @@ done
 T="$(mktemp -d)"
 if OPENGOAL_CONFIG_DIR="$T" ./install.sh --force >/dev/null 2>&1 \
    && diff -q "$T/skills/goal/SKILL.md" assets/goal-SKILL.md >/dev/null \
-   && diff -q "$T/commands/memo.md" assets/memo-command.md >/dev/null; then
+   && diff -q "$T/commands/memo.md" assets/memo-command.md >/dev/null \
+   && diff -q "$T/skills/super-flow/SKILL.md" assets/super-flow-SKILL.md >/dev/null; then
   echo "PASS  install smoke (temp dir)"
 else
   echo "FAIL  install smoke (temp dir)"; rc=1
@@ -148,6 +149,22 @@ else
   echo "FAIL  detection precision smoke (stub)"; rc=1
 fi
 rm -rf "$T5" "$S5"
+
+# 12. super-flow card: regeneration idempotent + anchored to 04
+h1=$(cksum assets/super-flow-SKILL.md 2>/dev/null)
+if ./scripts/update-super-flow.sh >/dev/null 2>&1 \
+   && h2=$(cksum assets/super-flow-SKILL.md 2>/dev/null) \
+   && [[ -n "$h1" && "$h1" = "$h2" ]] \
+   && grep -q "brainstorming" assets/super-flow-SKILL.md \
+   && grep -q "test-driven-development" assets/super-flow-SKILL.md \
+   && grep -q "finishing-a-development-branch" assets/super-flow-SKILL.md \
+   && grep -q "Goal survival rules" assets/super-flow-SKILL.md \
+   && grep -q "MEMORY-archive" assets/super-flow-SKILL.md \
+   && grep -q "02-mechanism.md" assets/super-flow-SKILL.md; then
+  echo "PASS  super-flow card regeneration + anchors"
+else
+  echo "FAIL  super-flow card regeneration + anchors"; rc=1
+fi
 
 if [[ $rc -eq 0 ]]; then echo "ci-checks: all green"; else echo "ci-checks: FAILURES above"; fi
 exit $rc
