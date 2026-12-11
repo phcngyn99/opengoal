@@ -22,6 +22,7 @@ declare -a PAIRS=(
   "assets/goal-SKILL.md|skills/goal/SKILL.md"
   "assets/memo-command.md|commands/memo.md"
   "assets/goals-command.md|commands/goals.md"
+  "assets/flow-remind-SKILL.md|skills/flow-remind/SKILL.md"
 )
 
 if ! command -v opencode >/dev/null 2>&1; then
